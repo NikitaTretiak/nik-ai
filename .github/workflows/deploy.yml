@@ -27,10 +27,23 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
+      - name: Assemble publish directory
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp index.html 404.html manifest.webmanifest sw.js .nojekyll dist/
+          cp -R static dist/static
+          cp -R assets dist/assets
+          find dist -name '.DS_Store' -delete
+          find dist -name 'Thumbs.db' -delete
+          find dist -type f -name '*.map' -delete
+          echo "Published files:"
+          find dist -type f | sort
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: '.'
+          path: dist
 
       - name: Deploy to GitHub Pages
         id: deployment

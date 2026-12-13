@@ -1,17 +1,28 @@
 {
   "id": "./",
-  "name": "Nikita AI Hub",
+  "name": "Nikita AI Hub — AI-чат и студия",
   "short_name": "Nikita AI",
-  "description": "Персональная AI-студия: чат с передовыми моделями и генерация изображений.",
+  "description": "Персональная AI-студия: чат с передовыми моделями, стриминг ответов и генерация изображений с галереей работ.",
   "lang": "ru",
+  "dir": "ltr",
+  "categories": ["productivity", "utilities", "photo"],
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
   "orientation": "any",
   "background_color": "#0a0a0f",
   "theme_color": "#0a0a0f",
+  "prefer_related_applications": false,
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  },
+  "handle_links": "preferred",
   "icons": [
-    { "src": "assets/icons/icon-512.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "assets/icons/icon-512.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+    { "src": "assets/icons/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/icons/apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
   ]
 }
