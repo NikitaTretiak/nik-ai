@@ -17,12 +17,16 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -30,6 +34,7 @@ jobs:
       - name: Assemble publish directory
         run: |
           set -euo pipefail
+          rm -rf dist
           mkdir -p dist
           cp index.html 404.html manifest.webmanifest sw.js .nojekyll dist/
           cp -R static dist/static
@@ -37,6 +42,176 @@ jobs:
           find dist -name '.DS_Store' -delete
           find dist -name 'Thumbs.db' -delete
           find dist -type f -name '*.map' -delete
+
+      - name: Version shell, bundle CSS and attach SRI
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import base64
+          import hashlib
+          import os
+          import pathlib
+          import re
+          import sys
+          import urllib.request
+
+          dist = pathlib.Path('dist')
+          version = 'nikita-ai-' + os.environ['GITHUB_SHA'][:12]
+          report = []
+
+          sw_path = dist / 'sw.js'
+          sw = sw_path.read_text(encoding='utf-8')
+          sw, hits = re.subn(r"const VERSION = '[^']*';", "const VERSION = '" + version + "';", sw, count=1)
+          if hits != 1:
+              sys.exit('sw.js: VERSION declaration not found')
+          sw = re.sub(r"\n\s*'\./assets/og-image\.png',?", '', sw)
+          sw_path.write_text(sw, encoding='utf-8')
+          report.append('Shell version: `' + version + '`')
+
+          css_dir = dist / 'static' / 'css'
+          order = [
+              ('themes.css', 'tokens'),
+              ('layout.css', 'layout'),
+              ('components.css', 'components'),
+              ('models.css', 'features.models'),
+              ('studio.css', 'features.studio'),
+          ]
+          parts = ['@layer tokens, layout, components, features;']
+          for name, layer in order:
+              source = css_dir / name
+              if not source.is_file():
+                  sys.exit('Missing CSS source: ' + name)
+              body = source.read_text(encoding='utf-8').strip()
+              if '@import' in body:
+                  sys.exit('Unexpected @import inside ' + name)
+              parts.append('@layer ' + layer + ' {\n' + body + '\n}')
+          bundle = '\n\n'.join(parts) + '\n'
+          (css_dir / 'style.css').write_text(bundle, encoding='utf-8')
+          report.append('CSS bundled: ' + str(len(bundle.encode('utf-8'))) + ' bytes, 1 request')
+
+          index_path = dist / 'index.html'
+          html = index_path.read_text(encoding='utf-8')
+          html = re.sub(r'[ \t]*<link rel="preload" as="style" href="static/css/[^"]+">\n?', '', html)
+
+          cache = {}
+
+          def digest(url):
+              if url in cache:
+                  return cache[url]
+              last = None
+              for _ in range(3):
+                  try:
+                      request = urllib.request.Request(url, headers={'User-Agent': 'nik-ai-ci'})
+                      with urllib.request.urlopen(request, timeout=30) as response:
+                          data = response.read()
+                      value = 'sha384-' + base64.b64encode(hashlib.sha384(data).digest()).decode('ascii')
+                      cache[url] = value
+                      return value
+                  except Exception as error:
+                      last = error
+              raise last
+
+          tag_pattern = re.compile(r'<(?:script|link)\b[^>]*\bdata-alt="[^"]*"[^>]*>', re.IGNORECASE)
+          secured = 0
+          skipped = []
+
+          def Harden(match):
+              global secured
+              tag = match.group(0)
+              if 'integrity=' in tag:
+                  return tag
+              primary = re.search(r'\b(?:src|href)="([^"]+)"', tag)
+              alts = re.search(r'\bdata-alt="([^"]*)"', tag)
+              if not primary or not alts:
+                  return tag
+              urls = [primary.group(1)] + [u for u in alts.group(1).split('|') if u]
+              hashes = []
+              try:
+                  for url in urls:
+                      value = digest(url)
+                      if value not in hashes:
+                          hashes.append(value)
+              except Exception:
+                  skipped.append(primary.group(1))
+                  return tag
+              base = tag[:-1].rstrip()
+              if base.endswith('/'):
+                  base = base[:-1].rstrip()
+              secured += 1
+              return base + ' integrity="' + ' '.join(hashes) + '">'
+
+          html = tag_pattern.sub(Harden, html)
+          index_path.write_text(html, encoding='utf-8')
+          report.append('SRI attached: ' + str(secured) + ' asset chains')
+          for url in skipped:
+              report.append('SRI skipped (fetch failed): ' + url)
+              print('::warning title=SRI unavailable::Could not hash ' + url)
+
+          summary = os.environ.get('GITHUB_STEP_SUMMARY')
+          if summary:
+              with open(summary, 'a', encoding='utf-8') as handle:
+                  handle.write('## Build\n\n' + '\n'.join('- ' + line for line in report) + '\n')
+          PY
+
+      - name: Validate publish directory
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          import pathlib
+          import re
+          import sys
+
+          dist = pathlib.Path('dist')
+          errors = []
+
+          sw = (dist / 'sw.js').read_text(encoding='utf-8')
+          if os.environ['GITHUB_SHA'][:12] not in sw:
+              errors.append('sw.js does not carry the commit version')
+
+          def entries(name):
+              match = re.search(name + r"\s*=\s*\[(.*?)\]", sw, re.S)
+              if not match:
+                  errors.append('sw.js: array ' + name + ' not found')
+                  return []
+              return re.findall(r"'([^']+)'", match.group(1))
+
+          def resolve(path):
+              clean = path[2:] if path.startswith('./') else path
+              return dist / clean
+
+          for path in entries('CRITICAL_FILES'):
+              if not resolve(path).is_file():
+                  errors.append('Precached critical file missing: ' + path)
+          for path in entries('OPTIONAL_FILES'):
+              if not resolve(path).is_file():
+                  print('::notice title=Optional asset absent::' + path)
+
+          for name in ('index.html', '404.html', 'manifest.webmanifest', '.nojekyll'):
+              if not (dist / name).is_file():
+                  errors.append('Missing published file: ' + name)
+
+          html = (dist / 'index.html').read_text(encoding='utf-8')
+          for ref in re.findall(r'(?:src|href)="([^"]+)"', html):
+              if re.match(r'^(https?:|//|#|mailto:|data:|/)', ref):
+                  continue
+              if not (dist / ref).is_file():
+                  errors.append('index.html references a missing file: ' + ref)
+
+          css = (dist / 'static' / 'css' / 'style.css').read_text(encoding='utf-8')
+          if '@import' in css:
+              errors.append('Bundled style.css still contains @import')
+          if not css.lstrip().startswith('@layer tokens, layout, components, features;'):
+              errors.append('Bundled style.css does not declare the layer order first')
+
+          if errors:
+              for message in errors:
+                  print('::error title=Publish validation::' + message)
+              sys.exit(1)
+
+          total = sum(f.stat().st_size for f in dist.rglob('*') if f.is_file())
+          print('Publish directory OK — ' + str(total) + ' bytes')
+          PY
           echo "Published files:"
           find dist -type f | sort
 

@@ -3,12 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex, follow">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0a0a0f">
 <title>404 — Nikita AI Hub</title>
 <meta name="description" content="Страница не найдена. Вернитесь в Nikita AI Hub — AI-чат и студия изображений.">
-<link rel="icon" type="image/svg+xml" id="favicon" href="assets/icons/favicon.svg">
+<link rel="icon" type="image/svg+xml" id="favicon" href="/nik-ai/assets/icons/favicon.svg">
 <script>
 (function () {
   var themes = { nikita: '#0a0a0f', ocean: '#050b14', cyberpunk: '#0b0813', oled: '#000000', light: '#f8fafc' };
@@ -53,6 +55,8 @@ overflow-x:hidden;position:relative;
 ::-webkit-scrollbar-thumb{background:var(--line);border-radius:9px;border:2px solid var(--bg)}
 ::-webkit-scrollbar-thumb:hover{background:var(--a1)}
 :focus-visible{outline:2px solid var(--a1);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:12px;top:-64px;z-index:80;padding:10px 16px;border-radius:10px;background:var(--card);border:1px solid var(--a1);color:var(--text);font-size:.85rem;font-weight:700;text-decoration:none;transition:top .18s ease}
+.skip:focus{top:12px}
 .bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .bg span{position:absolute;display:block;border-radius:50%;filter:blur(70px);opacity:var(--aurora)}
 .b1{width:52vw;height:52vw;min-width:340px;min-height:340px;left:-12vw;top:-16vw;background:radial-gradient(circle,var(--a1),transparent 66%);animation:drift1 26s ease-in-out infinite}
@@ -74,7 +78,7 @@ backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
 .brand{display:flex;align-items:center;gap:8px;min-width:0}
 .mark{width:30px;height:30px;flex-shrink:0;border-radius:9px;background:var(--grad);display:grid;place-items:center;box-shadow:0 4px 16px var(--ring)}
 .mark svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
-.brand b{font-size:1.02rem;font-weight:800;letter-spacing:-.02em;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap}
+.brand b{font-size:1.02rem;font-weight:800;letter-spacing:-.02em;color:var(--a1);background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap}
 .tag{font-size:.6rem;font-weight:800;letter-spacing:.09em;padding:2px 6px;border-radius:6px;border:1px solid var(--a1);color:var(--a1);background:var(--ring)}
 .tools{display:flex;gap:8px;align-items:center;flex-shrink:0}
 button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
@@ -88,7 +92,7 @@ transition:background-color .22s,border-color .22s,transform .22s,box-shadow .22
 .ctl svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 .swatch{width:13px;height:13px;border-radius:4px;background:var(--grad);border:1px solid var(--line);flex-shrink:0}
 main{
-position:relative;z-index:10;flex:1;width:100%;max-width:940px;margin:0 auto;
+position:relative;z-index:10;flex:1;width:100%;max-width:940px;margin:0 auto;outline:none;
 padding:clamp(20px,4vw,44px) clamp(16px,4vw,34px);
 display:flex;flex-direction:column;align-items:center;gap:clamp(16px,2.6vw,24px);text-align:center;
 }
@@ -100,16 +104,16 @@ animation:rise .7s cubic-bezier(.22,1,.36,1) both;
 .scope svg.net{position:absolute;inset:0;width:100%;height:100%}
 .edge{stroke:var(--a1);stroke-width:1.1;fill:none;opacity:.42;stroke-dasharray:5 7;animation:flow 3.4s linear infinite}
 .edge.alt{stroke:var(--a2);animation-duration:4.6s}
-.node{fill:var(--a1);animation:pulse 3.2s ease-in-out infinite}
+.node{fill:var(--a1);transform-box:fill-box;transform-origin:center;animation:pulse 3.2s ease-in-out infinite}
 .node.alt{fill:var(--a2)}
 .node.broken{fill:var(--bad);animation:pulseBad 1.5s ease-in-out infinite}
-.halo{fill:none;stroke:var(--bad);stroke-width:1.2;opacity:.55;animation:halo 2.2s ease-out infinite}
+.halo{fill:none;stroke:var(--bad);stroke-width:1.2;opacity:.55;transform-box:fill-box;transform-origin:center;animation:halo 2.2s ease-out infinite}
 .cut{stroke:var(--bad);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:4 6;opacity:.85;animation:flow 1.6s linear infinite}
 .spark{stroke:var(--bad);stroke-width:2;stroke-linecap:round;animation:blink 1.15s steps(2,end) infinite}
 @keyframes flow{to{stroke-dashoffset:-48}}
-@keyframes pulse{0%,100%{opacity:.55;r:3}50%{opacity:1;r:4.4}}
-@keyframes pulseBad{0%,100%{opacity:.6}50%{opacity:1}}
-@keyframes halo{0%{r:6;opacity:.6}100%{r:17;opacity:0}}
+@keyframes pulse{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.3)}}
+@keyframes pulseBad{0%,100%{opacity:.6;transform:scale(1)}50%{opacity:1;transform:scale(1.12)}}
+@keyframes halo{0%{transform:scale(1);opacity:.6}100%{transform:scale(2.8);opacity:0}}
 @keyframes blink{0%,49%{opacity:1}50%,100%{opacity:.15}}
 .scan{position:absolute;left:0;right:0;height:130px;background:linear-gradient(to bottom,transparent,var(--ring),transparent);opacity:.7;animation:scan 5.5s cubic-bezier(.45,0,.55,1) infinite}
 @keyframes scan{0%{transform:translateY(-140px)}100%{transform:translateY(calc(100% + 140px))}}
@@ -119,10 +123,13 @@ animation:rise .7s cubic-bezier(.22,1,.36,1) both;
 .bracket.bl{bottom:12px;left:12px;border-right:0;border-top:0;border-radius:0 0 0 6px}
 .bracket.br{bottom:12px;right:12px;border-left:0;border-top:0;border-radius:0 0 6px 0}
 .code{
-position:absolute;inset:0;display:grid;place-content:center;gap:2px;
+position:absolute;inset:0;display:grid;place-content:center;gap:2px;color:var(--a1);
 font-size:clamp(4.2rem,15vw,7.6rem);font-weight:800;letter-spacing:-.05em;line-height:.94;
 background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
 filter:drop-shadow(0 6px 30px var(--ring));
+}
+@supports not ((-webkit-background-clip:text) or (background-clip:text)){
+.code,.brand b{background:none;-webkit-text-fill-color:currentColor;color:var(--a1)}
 }
 .status{
 position:absolute;left:16px;bottom:14px;display:inline-flex;align-items:center;gap:7px;
@@ -139,7 +146,7 @@ background:var(--card);border:1px dashed var(--line);animation:rise .7s .18s cub
 }
 .path code{
 flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.76rem;color:var(--muted);
-overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;direction:rtl;
+text-align:left;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
 }
 .path .ctl{min-height:30px;padding:5px 9px;font-size:.72rem}
 .actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;animation:rise .7s .24s cubic-bezier(.22,1,.36,1) both}
@@ -165,8 +172,8 @@ display:flex;align-items:flex-start;gap:11px;padding:14px;border-radius:14px;tex
 background:var(--bg2);border:1px solid var(--line);transition:background-color .22s,border-color .22s,transform .22s,box-shadow .22s;
 }
 .tile:hover{background:var(--hover);border-color:var(--a1);transform:translateY(-2px);box-shadow:var(--shadow-sm)}
-.tile em{display:grid;place-items:center;width:34px;height:34px;flex-shrink:0;border-radius:10px;background:var(--ring);border:1px solid var(--line);font-style:normal;font-size:1rem}
-.tile div{min-width:0}
+.tile .ico{display:grid;place-items:center;width:34px;height:34px;flex-shrink:0;border-radius:10px;background:var(--ring);border:1px solid var(--line);font-size:1rem}
+.tile-body{display:block;min-width:0}
 .tile b{display:block;font-size:.86rem;font-weight:700}
 .tile small{display:block;font-size:.74rem;color:var(--muted);line-height:1.4}
 .cd{
@@ -194,6 +201,7 @@ font-size:.8rem;box-shadow:var(--shadow);animation:pop .3s cubic-bezier(.22,1,.3
 }
 @keyframes pop{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.anim-paused .bg span,.anim-paused .grain,.anim-paused .scan,.anim-paused .edge,.anim-paused .node,.anim-paused .halo,.anim-paused .cut,.anim-paused .spark,.anim-paused .status i{animation-play-state:paused}
 @media (max-width:640px){
 .tag{display:none}
 .quick{grid-template-columns:1fr}
@@ -216,6 +224,7 @@ font-size:.8rem;box-shadow:var(--shadow);animation:pop .3s cubic-bezier(.22,1,.3
 </style>
 </head>
 <body>
+<a class="skip" href="#main" data-i18n="skip">К содержимому</a>
 <div class="bg" aria-hidden="true">
 <span class="b1"></span><span class="b2"></span><span class="b3"></span>
 <div class="grid"></div><div class="grain"></div>
@@ -228,12 +237,12 @@ font-size:.8rem;box-shadow:var(--shadow);animation:pop .3s cubic-bezier(.22,1,.3
 <span class="tag">HUB</span>
 </div>
 <div class="tools">
-<button type="button" class="ctl" id="theme-btn"><span class="swatch" aria-hidden="true"></span><span id="theme-name">Nikita Dark</span></button>
-<button type="button" class="ctl" id="lang-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18"/></svg><span id="lang-text">RU</span></button>
+<button type="button" class="ctl" id="theme-btn" title="Сменить тему" aria-label="Сменить тему"><span class="swatch" aria-hidden="true"></span><span id="theme-name">Nikita Dark</span></button>
+<button type="button" class="ctl" id="lang-btn" title="Switch to English" aria-label="Switch to English"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18"/></svg><span id="lang-text">RU</span></button>
 </div>
 </header>
 
-<main>
+<main id="main" tabindex="-1">
 <div class="scope">
 <svg class="net" viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 <g>
@@ -267,27 +276,27 @@ font-size:.8rem;box-shadow:var(--shadow);animation:pop .3s cubic-bezier(.22,1,.3
 </div>
 
 <h1 data-i18n="title">Этот узел не отвечает</h1>
-<p class="lede" data-i18n="lede">Такой страницы в Nikita AI Hub нет — возможно, ссылка устарела или в адресе опечатка. сеть на месте: чат и студия работают.</p>
+<p class="lede" data-i18n="lede">Такой страницы в Nikita AI Hub нет — возможно, ссылка устарела или в адресе опечатка. Сеть на месте: чат и студия работают.</p>
 
 <div class="path">
 <code id="path-text">/</code>
-<button type="button" class="ctl" id="copy-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span data-i18n="copy">Копировать</span></button>
+<button type="button" class="ctl" id="copy-btn" title="Скопировать адрес" aria-label="Скопировать адрес"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span data-i18n="copy">Копировать</span></button>
 </div>
 
 <div class="actions">
-<a class="cta" id="home-link" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg><span data-i18n="home">Вернуться в Hub</span></a>
-<button type="button" class="ghost" id="back-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg><span data-i18n="back">Назад</span></button>
+<a class="cta" id="home-link" href="/nik-ai/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg><span data-i18n="home">Вернуться в Hub</span></a>
+<button type="button" class="ghost" id="back-btn" title="Вернуться на предыдущую страницу" aria-label="Вернуться на предыдущую страницу"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg><span data-i18n="back">Назад</span></button>
 </div>
 
 <div class="quick">
-<button type="button" class="tile" data-mode="chat"><em aria-hidden="true">💬</em><div><b data-i18n="q_chat">Открыть чат</b><small data-i18n="q_chat_d">14 текстовых моделей, стриминг и история диалогов</small></div></button>
-<button type="button" class="tile" data-mode="studio"><em aria-hidden="true">🎨</em><div><b data-i18n="q_studio">Открыть студию</b><small data-i18n="q_studio_d">9 графических моделей, форматы и галерея работ</small></div></button>
+<button type="button" class="tile" data-mode="chat"><span class="ico" aria-hidden="true">💬</span><span class="tile-body"><b data-i18n="q_chat">Открыть чат</b><small data-i18n="q_chat_d">Живой каталог моделей, стриминг ответов и история диалогов</small></span></button>
+<button type="button" class="tile" data-mode="studio"><span class="ico" aria-hidden="true">🎨</span><span class="tile-body"><b data-i18n="q_studio">Открыть студию</b><small data-i18n="q_studio_d">Форматы, seed, негативный промпт и галерея работ</small></span></button>
 </div>
 
 <div class="cd" id="cd">
 <svg viewBox="0 0 44 44" aria-hidden="true"><circle class="cd-track" cx="22" cy="22" r="19"/><circle class="cd-bar" id="cd-bar" cx="22" cy="22" r="19"/></svg>
 <span><span data-i18n="auto">Переход через</span> <b id="cd-num">8</b> <span data-i18n="sec">с</span></span>
-<button type="button" class="ctl" id="cd-cancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg><span data-i18n="stay">Остаться</span></button>
+<button type="button" class="ctl" id="cd-cancel" title="Остаться" aria-label="Остаться"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg><span data-i18n="stay">Остаться</span></button>
 </div>
 </main>
 
@@ -313,6 +322,7 @@ font-size:.8rem;box-shadow:var(--shadow);animation:pop .3s cubic-bezier(.22,1,.3
 
   var LEX = {
     ru: {
+      skip: 'К содержимому',
       title: 'Этот узел не отвечает',
       lede: 'Такой страницы в Nikita AI Hub нет — возможно, ссылка устарела или в адресе опечатка. Сеть на месте: чат и студия работают.',
       signal: 'Сигнал потерян',
@@ -322,9 +332,9 @@ font-size:.8rem;box-shadow:var(--shadow);animation:pop .3s cubic-bezier(.22,1,.3
       home: 'Вернуться в Hub',
       back: 'Назад',
       q_chat: 'Открыть чат',
-      q_chat_d: '14 текстовых моделей, стриминг и история диалогов',
+      q_chat_d: 'Живой каталог моделей, стриминг ответов и история диалогов',
       q_studio: 'Открыть студию',
-      q_studio_d: '9 графических моделей, форматы и галерея работ',
+      q_studio_d: 'Форматы, seed, негативный промпт и галерея работ',
       auto: 'Переход через',
       sec: 'с',
       stay: 'Остаться',
@@ -339,6 +349,7 @@ font-size:.8rem;box-shadow:var(--shadow);animation:pop .3s cubic-bezier(.22,1,.3
       themes: { nikita: 'Nikita Dark', ocean: 'Midnight Ocean', cyberpunk: 'Cyberpunk Neon', oled: 'OLED Black', light: 'Clean Light' }
     },
     en: {
+      skip: 'Skip to content',
       title: 'This node is not responding',
       lede: 'There is no such page in Nikita AI Hub — the link may be outdated or the address has a typo. The network is fine: chat and studio are online.',
       signal: 'Signal lost',
@@ -348,9 +359,9 @@ font-size:.8rem;box-shadow:var(--shadow);animation:pop .3s cubic-bezier(.22,1,.3
       home: 'Back to the Hub',
       back: 'Go back',
       q_chat: 'Open chat',
-      q_chat_d: '14 text models, streaming and conversation history',
+      q_chat_d: 'Live model catalog, streaming replies and conversation history',
       q_studio: 'Open studio',
-      q_studio_d: '9 image models, aspect ratios and a work gallery',
+      q_studio_d: 'Aspect ratios, seed, negative prompt and a work gallery',
       auto: 'Redirecting in',
       sec: 's',
       stay: 'Stay here',
@@ -376,6 +387,18 @@ font-size:.8rem;box-shadow:var(--shadow);animation:pop .3s cubic-bezier(.22,1,.3
 
   function L(key) { return LEX[lang][key]; }
 
+  function resolveBase() {
+    var marker = '/' + PROJECT + '/';
+    if (location.pathname.indexOf(marker) === 0) return marker;
+    if (/\.github\.io$/i.test(location.hostname)) {
+      var first = location.pathname.split('/').filter(Boolean)[0];
+      return first && first !== PROJECT ? '/' : marker;
+    }
+    return '/';
+  }
+
+  var base = resolveBase();
+
   function toast(message) {
     var box = document.getElementById('toasts');
     if (!box) return;
@@ -392,15 +415,13 @@ font-size:.8rem;box-shadow:var(--shadow);animation:pop .3s cubic-bezier(.22,1,.3
     }, 2400);
   }
 
-  function applyTheme(next) {
-    theme = THEMES.indexOf(next) !== -1 ? next : 'nikita';
+  function paintTheme() {
     var root = document.documentElement;
     root.setAttribute('data-theme', theme);
     root.style.colorScheme = theme === 'light' ? 'light' : 'dark';
     root.style.backgroundColor = META[theme];
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', META[theme]);
-    write('nikitaai_theme', theme);
     var name = document.getElementById('theme-name');
     if (name) name.textContent = LEX[lang].themes[theme];
     var btn = document.getElementById('theme-btn');
@@ -408,6 +429,12 @@ font-size:.8rem;box-shadow:var(--shadow);animation:pop .3s cubic-bezier(.22,1,.3
       btn.title = L('theme_label') + ' · ' + LEX[lang].themes[theme];
       btn.setAttribute('aria-label', btn.title);
     }
+  }
+
+  function applyTheme(next) {
+    theme = THEMES.indexOf(next) !== -1 ? next : 'nikita';
+    paintTheme();
+    write('nikitaai_theme', theme);
   }
 
   function applyLang() {
@@ -427,67 +454,14 @@ font-size:.8rem;box-shadow:var(--shadow);animation:pop .3s cubic-bezier(.22,1,.3
     if (bb) { bb.title = L('back_label'); bb.setAttribute('aria-label', L('back_label')); }
     var sb = document.getElementById('cd-cancel');
     if (sb) { sb.title = L('stay'); sb.setAttribute('aria-label', L('stay')); }
-    applyTheme(theme);
+    paintTheme();
   }
 
-  function candidates() {
-    var segs = location.pathname.split('/').filter(Boolean);
-    var host = location.hostname;
-    var pages = /\.github\.io$/i.test(host);
-    var list = [];
-    if (segs[0] === PROJECT) list.push('/' + PROJECT + '/');
-    if (!pages) list.push('/');
-    if (segs.length && segs[0] !== PROJECT && pages) list.push('/' + segs[0] + '/');
-    list.push('/');
-    return list.filter(function (value, index) { return list.indexOf(value) === index; });
-  }
-
-  var options = candidates();
-  var base = options[0];
-  var confident = location.pathname.split('/').filter(Boolean)[0] === PROJECT;
-
-  function applyBase(value) {
-    base = value;
+  function applyBase() {
     var home = document.getElementById('home-link');
     if (home) home.href = base;
     var icon = document.getElementById('favicon');
     if (icon) icon.href = base + 'assets/icons/favicon.svg';
-  }
-
-  function verifyBase() {
-    if (confident || options.length < 2) return Promise.resolve(base);
-    var index = 0;
-    function step() {
-      if (index >= options.length) return Promise.resolve(base);
-      var candidate = options[index++];
-      return fetch(candidate + 'manifest.webmanifest', { cache: 'force-cache', credentials: 'omit' })
-        .then(function (res) {
-          if (!res.ok) return step();
-          return res.json().then(function (data) {
-            if (data && data.name) { applyBase(candidate); return base; }
-            return step();
-          }).catch(step);
-        })
-        .catch(step);
-    }
-    return step();
-  }
-
-  function goHome(mode) {
-    if (mode === 'chat' || mode === 'studio') write('nikitaai_mode', mode);
-    location.assign(base);
-  }
-
-  var raf = null;
-  var cancelled = false;
-
-  function stopCountdown(notify) {
-    cancelled = true;
-    if (raf) cancelAnimationFrame(raf);
-    raf = null;
-    var box = document.getElementById('cd');
-    if (box) box.classList.remove('on');
-    if (notify) toast(L('stayed'));
   }
 
   function loopGuardBlocks() {
@@ -505,30 +479,81 @@ font-size:.8rem;box-shadow:var(--shadow);animation:pop .3s cubic-bezier(.22,1,.3
     try { sessionStorage.setItem(GUARD_KEY, JSON.stringify({ path: location.pathname, at: Date.now() })); } catch (e) {}
   }
 
-  function startCountdown() {
-    if (loopGuardBlocks()) return;
-    var box = document.getElementById('cd');
+  var raf = null;
+  var cancelled = false;
+  var running = false;
+  var elapsed = 0;
+  var last = 0;
+  var shown = -1;
+
+  function frame(now) {
+    if (cancelled || !running) return;
+    if (last) elapsed += now - last;
+    last = now;
+    var progress = Math.min(elapsed / COUNTDOWN, 1);
     var bar = document.getElementById('cd-bar');
     var num = document.getElementById('cd-num');
-    if (!box || !bar || !num) return;
-    box.classList.add('on');
-    var started = performance.now();
-    function frame(now) {
-      if (cancelled) return;
-      var progress = Math.min((now - started) / COUNTDOWN, 1);
-      bar.style.strokeDashoffset = String(CIRC * progress);
-      num.textContent = String(Math.max(0, Math.ceil((COUNTDOWN - (now - started)) / 1000)));
-      if (progress >= 1) {
-        markGuard();
-        location.replace(base);
-        return;
-      }
-      raf = requestAnimationFrame(frame);
+    if (bar) bar.style.strokeDashoffset = String(CIRC * progress);
+    var seconds = Math.max(0, Math.ceil((COUNTDOWN - elapsed) / 1000));
+    if (num && seconds !== shown) { shown = seconds; num.textContent = String(seconds); }
+    if (progress >= 1) {
+      running = false;
+      markGuard();
+      location.replace(base);
+      return;
     }
     raf = requestAnimationFrame(frame);
   }
 
-  applyBase(base);
+  function startCountdown() {
+    if (cancelled || running || loopGuardBlocks()) return;
+    var box = document.getElementById('cd');
+    if (!box || !document.getElementById('cd-bar') || !document.getElementById('cd-num')) return;
+    box.classList.add('on');
+    running = true;
+    last = 0;
+    if (document.hidden) { running = false; return; }
+    raf = requestAnimationFrame(frame);
+  }
+
+  function pauseCountdown() {
+    if (!running) return;
+    running = false;
+    last = 0;
+    if (raf) cancelAnimationFrame(raf);
+    raf = null;
+  }
+
+  function resumeCountdown() {
+    if (cancelled || running || document.hidden) return;
+    var box = document.getElementById('cd');
+    if (!box || !box.classList.contains('on')) return;
+    running = true;
+    last = 0;
+    raf = requestAnimationFrame(frame);
+  }
+
+  function stopCountdown(notify) {
+    var box = document.getElementById('cd');
+    var wasActive = running || (box && box.classList.contains('on'));
+    cancelled = true;
+    running = false;
+    if (raf) cancelAnimationFrame(raf);
+    raf = null;
+    if (box) box.classList.remove('on');
+    if (notify && wasActive) toast(L('stayed'));
+  }
+
+  function goHome(mode) {
+    markGuard();
+    stopCountdown(false);
+    var target = base;
+    if (mode === 'studio') { write('nikitaai_mode', 'studio'); target += '?mode=studio'; }
+    else if (mode === 'chat') { write('nikitaai_mode', 'chat'); target += '?mode=chat'; }
+    location.assign(target);
+  }
+
+  applyBase();
   applyLang();
 
   var full = location.pathname + location.search + location.hash;
@@ -551,6 +576,7 @@ font-size:.8rem;box-shadow:var(--shadow);animation:pop .3s cubic-bezier(.22,1,.3
   document.getElementById('copy-btn').addEventListener('click', function () {
     var text = location.href;
     function fallback() {
+      var previous = document.activeElement;
       try {
         var ta = document.createElement('textarea');
         ta.value = text;
@@ -560,8 +586,12 @@ font-size:.8rem;box-shadow:var(--shadow);animation:pop .3s cubic-bezier(.22,1,.3
         ta.select();
         var ok = document.execCommand('copy');
         ta.remove();
+        if (previous && previous.isConnected && typeof previous.focus === 'function') previous.focus();
         toast(ok ? L('copied') : L('copy_fail'));
-      } catch (e) { toast(L('copy_fail')); }
+      } catch (e) {
+        if (previous && previous.isConnected && typeof previous.focus === 'function') previous.focus();
+        toast(L('copy_fail'));
+      }
     }
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard.writeText(text).then(function () { toast(L('copied')); }).catch(fallback);
@@ -579,23 +609,25 @@ font-size:.8rem;box-shadow:var(--shadow);animation:pop .3s cubic-bezier(.22,1,.3
   document.getElementById('cd-cancel').addEventListener('click', function () { stopCountdown(true); });
 
   document.querySelectorAll('.tile').forEach(function (tile) {
-    tile.addEventListener('click', function () {
-      markGuard();
-      stopCountdown(false);
-      goHome(tile.getAttribute('data-mode'));
-    });
+    tile.addEventListener('click', function () { goHome(tile.getAttribute('data-mode')); });
   });
 
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && !cancelled) { stopCountdown(true); return; }
-    if (e.key === 'Enter' && e.target === document.body) { markGuard(); goHome(); }
+    if (e.key === 'Escape' && !cancelled) stopCountdown(true);
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    document.documentElement.classList.toggle('anim-paused', document.hidden);
+    if (document.hidden) pauseCountdown();
+    else resumeCountdown();
   });
 
   window.addEventListener('pageshow', function (e) {
-    if (e.persisted) { cancelled = false; startCountdown(); }
+    if (e.persisted && !cancelled) resumeCountdown();
   });
 
-  verifyBase().then(function () { startCountdown(); });
+  if (document.hidden) document.documentElement.classList.add('anim-paused');
+  startCountdown();
 })();
 </script>
 </body>

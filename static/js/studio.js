@@ -9,118 +9,88 @@ const STUDIO_NEGATIVE_KEY = 'nikitaai_studio_negative';
 const STUDIO_VIEW_KEY = 'nikitaai_studio_view';
 const STUDIO_VERSION = 2;
 const STUDIO_MAX_ITEMS = 400;
+const STUDIO_MAX_BYTES = 3400000;
 const STUDIO_UNDO_WINDOW = 30000;
-const STUDIO_RATIOS = ['1:1', '16:9', '9:16', '4:3'];
+const STUDIO_SEARCH_DEBOUNCE = 120;
+const STUDIO_VIEW_DEBOUNCE = 250;
+const STUDIO_RATIOS = ['1:1', '16:9', '9:16', '4:3', '3:2', '2:3', '21:9'];
 const STUDIO_QUALITIES = [
   { id: 'standard', factor: 1 },
   { id: 'hd', factor: 1.25 },
   { id: 'ultra', factor: 1.5 }
 ];
+const STUDIO_QUALITY_API = { standard: 'standard', hd: 'hd', ultra: 'high' };
 
-const studioModelsCatalog = [
+const STUDIO_CURATED = [
   {
-    id: 'sharktide/inferenceport-ai-image-ultra',
-    name: 'InferencePort Image Ultra',
-    icon: '🦈',
-    provider: 'Sharktide',
-    desc_ru: 'Флагманский ультра-рендер высокой детализации и кинематографичного освещения.',
-    desc_en: 'Flagship ultra-render with cinematic lighting and fine details.',
-    tags: ['Sharktide', 'Ultra HD', 'Flagship']
-  },
-  {
-    id: 'sharktide/inferenceport-ai-lightning-image-turbo',
-    name: 'InferencePort Lightning Turbo',
-    icon: '🦈',
-    provider: 'Sharktide',
-    desc_ru: 'Сверхскоростная генерация артов и концептов без задержек.',
-    desc_en: 'High-speed art and concept generation with zero delay.',
-    tags: ['Sharktide', 'Turbo', 'Fast']
-  },
-  {
-    id: 'flux',
+    match: ['black-forest-labs/flux.1-schnell', 'flux', 'flux-schnell'],
     name: 'Flux Schnell',
     icon: '⚡',
     provider: 'Black Forest Labs',
-    desc_ru: 'Мировой лидер фотореализма, анатомии и сложной композиции.',
-    desc_en: 'World leader in photorealism, anatomy, and complex composition.',
+    desc_ru: 'Фотореализм, точная анатомия и сложная композиция при высокой скорости.',
+    desc_en: 'Photorealism, accurate anatomy and complex composition at high speed.',
     tags: ['Photorealism', 'Fast']
   },
   {
-    id: 'seedream5-pro',
-    name: 'Seedream 5 Pro',
-    icon: '🌌',
-    provider: 'ByteDance',
-    desc_ru: 'Художественная студия для живописи, аниме, фэнтези и 3D.',
-    desc_en: 'Art studio specialized in anime, painting, fantasy, and 3D.',
-    tags: ['Art', 'Anime', '3D']
-  },
-  {
-    id: 'nanobanana-2',
-    name: 'NanoBanana 2',
-    icon: '🍌',
-    provider: 'Google',
-    desc_ru: 'Мультимодальный генератор Google с точным следованием промпту.',
-    desc_en: 'Google multimodal generator with pinpoint prompt precision.',
-    tags: ['Google', 'Accurate']
-  },
-  {
-    id: 'gpt-image-2',
-    name: 'GPT Image 2',
-    icon: '🤖',
-    provider: 'OpenAI',
-    desc_ru: 'Передовая диффузионная модель OpenAI с поддержкой текста на картинке.',
-    desc_en: 'OpenAI diffusion model with strong in-image typography support.',
-    tags: ['OpenAI', 'Typography']
-  },
-  {
-    id: 'krea',
-    name: 'Krea Realism',
-    icon: '🎨',
-    provider: 'Krea',
-    desc_ru: 'Эстетичный реализм, текстуры кожи и портретная фотосъемка.',
-    desc_en: 'Aesthetic realism, rich skin textures, and portrait photography.',
-    tags: ['Portrait', 'Textures']
-  },
-  {
-    id: 'wan-image',
-    name: 'Wan Image',
+    match: ['tongyi-mai/z-image-turbo', 'z-image-turbo', 'wan-image'],
+    name: 'Z-Image Turbo',
     icon: '✨',
-    provider: 'Alibaba',
-    desc_ru: 'Мощный рендер от Alibaba для ярких визуальных эффектов и пейзажей.',
-    desc_en: 'Alibaba visual render for vibrant scenes and landscapes.',
-    tags: ['Alibaba', 'Vibrant']
+    provider: 'Tongyi',
+    desc_ru: 'Быстрый турбо-рендер для ярких сцен, пейзажей и визуальных эффектов.',
+    desc_en: 'Fast turbo render for vibrant scenes, landscapes and visual effects.',
+    tags: ['Turbo', 'Vibrant']
   },
   {
-    id: 'recraft-v4.1-vector',
-    name: 'Recraft Vector 4.1',
-    icon: '📐',
-    provider: 'Recraft',
-    desc_ru: 'Профессиональная генерация векторной графики, иконок и логотипов.',
-    desc_en: 'Professional vector art, icons, illustrations, and logos.',
-    tags: ['Vector', 'Logos', 'Design']
+    match: ['hotshotco/hotshot-xl', 'hotshot-xl'],
+    name: 'Hotshot XL',
+    icon: '🎞️',
+    provider: 'Hotshot',
+    desc_ru: 'Анимированные кадры 512×512 в формате GIF для коротких петель.',
+    desc_en: 'Animated 512×512 GIF frames for short looping motion.',
+    tags: ['GIF', 'Motion']
+  },
+  {
+    match: ['community/sharktide/inferenceport-ai-image-ultra', 'sharktide/inferenceport-ai-image-ultra'],
+    name: 'InferencePort Image Ultra',
+    icon: '🦈',
+    provider: 'Sharktide',
+    desc_ru: 'Сообщественный ультра-рендер с кинематографичным светом и детализацией.',
+    desc_en: 'Community ultra-render with cinematic lighting and fine detail.',
+    tags: ['Sharktide', 'Ultra HD']
+  },
+  {
+    match: ['community/sharktide/inferenceport-ai-lightning-image-turbo', 'sharktide/inferenceport-ai-lightning-image-turbo'],
+    name: 'InferencePort Lightning Turbo',
+    icon: '🦈',
+    provider: 'Sharktide',
+    desc_ru: 'Сверхскоростная сообщественная генерация артов и концептов.',
+    desc_en: 'High-speed community generation of art and concepts.',
+    tags: ['Sharktide', 'Turbo']
   }
 ];
 
-const S_ICON_SPARK = '<svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
-const S_ICON_STOP = '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
-const S_ICON_STAR = '<svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
-const S_ICON_DOWNLOAD = '<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>';
-const S_ICON_TRASH = '<svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14z"/></svg>';
-const S_ICON_COPY = '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
-const S_ICON_WAND = '<svg viewBox="0 0 24 24"><path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8l1.4 1.4M17.8 6.2l1.4-1.4M3 21l9-9M12.2 6.2l-1.4-1.4"/></svg>';
-const S_ICON_EXPAND = '<svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
-const S_ICON_LEFT = '<svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>';
-const S_ICON_RIGHT = '<svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>';
-const S_ICON_ALERT = '<svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>';
-const S_ICON_SEARCH = '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
-const S_ICON_DICE = '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.2"/><circle cx="15.5" cy="15.5" r="1.2"/><circle cx="12" cy="12" r="1.2"/></svg>';
-const S_ICON_UNDO = '<svg viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>';
-const S_ICON_ZOOM = '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35M11 8v6M8 11h6"/></svg>';
+const S_ICON_SPARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
+const S_ICON_STOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+const S_ICON_STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
+const S_ICON_DOWNLOAD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>';
+const S_ICON_TRASH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14z"/></svg>';
+const S_ICON_COPY = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+const S_ICON_WAND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8l1.4 1.4M17.8 6.2l1.4-1.4M3 21l9-9M12.2 6.2l-1.4-1.4"/></svg>';
+const S_ICON_EXPAND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+const S_ICON_LEFT = '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>';
+const S_ICON_RIGHT = '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
+const S_ICON_ALERT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>';
+const S_ICON_SEARCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
+const S_ICON_DICE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.2"/><circle cx="15.5" cy="15.5" r="1.2"/><circle cx="12" cy="12" r="1.2"/></svg>';
+const S_ICON_LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+const S_ICON_UNLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>';
 
 const STUDIO_LEX = {
   ru: {
     stop: 'Остановить',
     stopped: 'Генерация остановлена',
+    generating: 'Создаём изображение…',
+    generate: 'Создать',
     quality: 'Качество',
     quality_standard: 'Стандарт',
     quality_hd: 'HD',
@@ -143,7 +113,10 @@ const STUDIO_LEX = {
     filter_all: 'Все',
     favorites: 'Избранное',
     reset_filters: 'Сбросить фильтры',
-    drag_hint: 'Перетащите карточку, чтобы изменить порядок',
+    drag_hint: 'Перетащите карточку или используйте Alt + стрелки',
+    move_left: 'Переместить раньше',
+    move_right: 'Переместить позже',
+    moved: 'Порядок обновлён',
     items_count: 'изображений',
     selected_count: 'Выбрано',
     select_all: 'Выбрать всё',
@@ -155,6 +128,7 @@ const STUDIO_LEX = {
     reuse_prompt: 'Повторить промпт',
     copy_prompt: 'Копировать промпт',
     prompt_copied: 'Промпт скопирован',
+    copy_error: 'Ошибка копирования',
     download: 'Скачать',
     delete_item: 'Удалить',
     add_favorite: 'В избранное',
@@ -163,21 +137,23 @@ const STUDIO_LEX = {
     empty_body: 'Опишите сцену в поле выше и нажмите «Создать» — первое изображение появится здесь.',
     empty_action: 'Написать промпт',
     nothing_found: 'По этим фильтрам ничего не найдено',
+    nothing_found_body: 'Измените запрос, модель или формат — либо сбросьте фильтры, чтобы увидеть всю галерею.',
     load_failed: 'Ссылка на изображение больше недоступна',
     retry_load: 'Повторить загрузку',
     regenerate: 'Создать заново',
-    generation_failed: 'Не удалось создать изображение',
     retry_generation: 'Повторить запрос',
     dismiss: 'Скрыть',
     deleted_one: 'Изображение удалено',
     deleted_many: 'Удалено изображений: ',
     gallery_cleared: 'Галерея очищена',
+    gallery_label: 'Галерея изображений',
     undo: 'Вернуть',
     restored: 'Галерея восстановлена',
     confirm_clear: 'Очистить всю галерею изображений?',
     storage_full: 'Хранилище переполнено — галерея не сохраняется',
     storage_unavailable: 'Хранилище недоступно — галерея не сохранится',
     storage_recovered: 'Галерея была повреждена и восстановлена из копии',
+    storage_lost: 'Галерею прочитать не удалось — исходные данные сохранены в резервную копию',
     trimmed: 'Галерея переполнена — удалены самые старые работы',
     preview: 'Предпросмотр',
     zoom_in: 'Показать в полный размер',
@@ -189,6 +165,16 @@ const STUDIO_LEX = {
     meta_seed: 'Seed',
     meta_date: 'Создано',
     api_missing: 'Не удалось загрузить сетевой модуль',
+    auth_required: 'Подключите аккаунт Pollinations',
+    prompt_required: 'Введите описание для картинки',
+    image_generated: 'Изображение успешно создано!',
+    model_updated: 'Выбрана модель: ',
+    catalog_loading: 'Загружаем актуальный каталог моделей…',
+    catalog_error: 'Живой каталог недоступен — показан резервный список',
+    retry: 'Повторить',
+    paid: 'Платная',
+    health_degraded: 'Нестабильна',
+    health_down: 'Недоступна',
     elapsed: 'сек',
     cancel: 'Отменить',
     prompt_restored: 'Промпт возвращён в поле ввода'
@@ -196,6 +182,8 @@ const STUDIO_LEX = {
   en: {
     stop: 'Stop',
     stopped: 'Generation stopped',
+    generating: 'Creating the image…',
+    generate: 'Generate',
     quality: 'Quality',
     quality_standard: 'Standard',
     quality_hd: 'HD',
@@ -218,7 +206,10 @@ const STUDIO_LEX = {
     filter_all: 'All',
     favorites: 'Favorites',
     reset_filters: 'Reset filters',
-    drag_hint: 'Drag a card to reorder',
+    drag_hint: 'Drag a card or use Alt + arrows',
+    move_left: 'Move earlier',
+    move_right: 'Move later',
+    moved: 'Order updated',
     items_count: 'images',
     selected_count: 'Selected',
     select_all: 'Select all',
@@ -230,6 +221,7 @@ const STUDIO_LEX = {
     reuse_prompt: 'Reuse prompt',
     copy_prompt: 'Copy prompt',
     prompt_copied: 'Prompt copied',
+    copy_error: 'Failed to copy',
     download: 'Download',
     delete_item: 'Delete',
     add_favorite: 'Add to favorites',
@@ -238,21 +230,23 @@ const STUDIO_LEX = {
     empty_body: 'Describe a scene above and hit Generate — your first image will land here.',
     empty_action: 'Write a prompt',
     nothing_found: 'Nothing matches these filters',
+    nothing_found_body: 'Change the query, model or ratio — or reset the filters to see the whole gallery.',
     load_failed: 'This image link is no longer available',
     retry_load: 'Retry loading',
     regenerate: 'Regenerate',
-    generation_failed: 'Could not create the image',
     retry_generation: 'Retry request',
     dismiss: 'Dismiss',
     deleted_one: 'Image deleted',
     deleted_many: 'Images deleted: ',
     gallery_cleared: 'Gallery cleared',
+    gallery_label: 'Image gallery',
     undo: 'Undo',
     restored: 'Gallery restored',
     confirm_clear: 'Clear the entire image gallery?',
     storage_full: 'Storage is full — the gallery is not being saved',
     storage_unavailable: 'Storage unavailable — the gallery will not persist',
     storage_recovered: 'Gallery was corrupted and restored from a backup',
+    storage_lost: 'The gallery could not be read — the raw data was kept as a backup',
     trimmed: 'Gallery is full — the oldest works were removed',
     preview: 'Preview',
     zoom_in: 'Show full size',
@@ -264,11 +258,40 @@ const STUDIO_LEX = {
     meta_seed: 'Seed',
     meta_date: 'Created',
     api_missing: 'Failed to load the network module',
+    auth_required: 'Please connect your Pollinations account',
+    prompt_required: 'Please enter an image prompt',
+    image_generated: 'Image generated successfully!',
+    model_updated: 'Selected model: ',
+    catalog_loading: 'Loading the live model catalog…',
+    catalog_error: 'Live catalog unavailable — showing the fallback list',
+    retry: 'Retry',
+    paid: 'Paid',
+    health_degraded: 'Degraded',
+    health_down: 'Unavailable',
     elapsed: 'sec',
     cancel: 'Cancel',
     prompt_restored: 'Prompt moved back to the composer'
   }
 };
+
+const studioModelsCatalog = STUDIO_CURATED.map(function (entry) {
+  return {
+    id: entry.match[0],
+    aliases: entry.match.slice(1),
+    name: entry.name,
+    icon: entry.icon,
+    provider: entry.provider,
+    desc_ru: entry.desc_ru,
+    desc_en: entry.desc_en,
+    tags: entry.tags.slice(),
+    sizes: [],
+    aspectRatios: [],
+    paidOnly: false,
+    health: '',
+    curated: true,
+    live: false
+  };
+});
 
 let studioGallery = [];
 let currentStudioModel = storage.get(STUDIO_MODEL_KEY) || studioModelsCatalog[0].id;
@@ -294,13 +317,18 @@ let studioReady = false;
 let studioRemotePending = null;
 let studioApiPromise = null;
 let studioModelOptionsKey = '';
+let studioSearchTimer = null;
+let studioViewTimer = null;
+let studioBtnBusy = null;
+let studioModelsLiveState = 'idle';
+let studioModelsPromise = null;
+let studioModelsStatusEl = null;
 
 const studioGridEl = document.getElementById('studio-grid');
 const studioPromptEl = document.getElementById('studio-prompt-input');
 const studioGenerateBtn = document.getElementById('studio-generate-btn');
 const studioControlsCard = document.querySelector('.studio-controls-card');
 const studioGallerySection = document.querySelector('.studio-gallery-section');
-const studioGalleryHeader = document.querySelector('.studio-gallery-header');
 const studioLightboxModal = document.getElementById('lightbox-modal');
 const studioLightboxContent = document.querySelector('.lightbox-content');
 const studioLightboxImg = document.getElementById('lightbox-img');
@@ -359,6 +387,18 @@ function sSlug(value) {
   return String(value || 'art').toLowerCase().replace(/[^a-z0-9а-яё]+/gi, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'art';
 }
 
+function sNorm(value) {
+  return String(value == null ? '' : value).toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
+}
+
+function sPlural(key, n) {
+  return typeof tn === 'function' ? tn(key, n) : st(key);
+}
+
+function sNumber(n) {
+  return typeof formatNumber === 'function' ? formatNumber(n) : String(n);
+}
+
 function sEl(tag, styles, text) {
   const el = document.createElement(tag);
   if (styles) Object.assign(el.style, styles);
@@ -366,19 +406,32 @@ function sEl(tag, styles, text) {
   return el;
 }
 
+function sLocale() {
+  return typeof currentLang !== 'undefined' && currentLang === 'en' ? 'en-US' : 'ru-RU';
+}
+
 function sDate(ts) {
   const date = new Date(ts || Date.now());
   if (isNaN(date.getTime())) return '';
-  const locale = typeof currentLang !== 'undefined' && currentLang === 'en' ? 'en-US' : 'ru-RU';
   try {
-    return date.toLocaleString(locale, { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+    return date.toLocaleString(sLocale(), { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
   } catch (e) {
     return date.toISOString().slice(0, 16).replace('T', ' ');
   }
 }
 
+function studioIdList(model) {
+  return [model.id].concat(model.aliases || []);
+}
+
+function findStudioModel(value) {
+  if (!value) return null;
+  const needle = String(value);
+  return studioModelsCatalog.find(function (m) { return studioIdList(m).indexOf(needle) !== -1; }) || null;
+}
+
 function sModelLabel(id) {
-  const found = studioModelsCatalog.find(function (m) { return m.id === id; });
+  const found = findStudioModel(id);
   if (found) return found.name;
   return id && id.indexOf('/') !== -1 ? id.split('/').pop() : (id || '');
 }
@@ -388,8 +441,104 @@ function sTouchUi() {
 }
 
 function resolveStudioModel() {
-  const found = studioModelsCatalog.find(function (m) { return m.id === currentStudioModel; });
+  const found = findStudioModel(currentStudioModel);
   return (found || studioModelsCatalog[0]).id;
+}
+
+function curatedStudioFor(id, aliases) {
+  const keys = [id].concat(aliases || []);
+  return STUDIO_CURATED.find(function (entry) {
+    return entry.match.some(function (key) { return keys.indexOf(key) !== -1; });
+  }) || null;
+}
+
+function studioProviderLabel(entry) {
+  if (entry.publisher) return String(entry.publisher);
+  const parts = String(entry.id || '').split('/');
+  if (parts.length > 1) {
+    const base = parts[0] === 'community' ? parts[1] : parts[0];
+    return base.charAt(0).toUpperCase() + base.slice(1);
+  }
+  return 'Pollinations';
+}
+
+function buildLiveStudioModel(entry) {
+  const curated = curatedStudioFor(entry.id, entry.aliases);
+  const title = curated ? curated.name : (entry.title || entry.id);
+  const tags = curated ? curated.tags.slice() : [];
+  if (entry.community && tags.indexOf('Community') === -1) tags.push('Community');
+  const formats = entry.outputModalities || [];
+  if (formats.indexOf('video') !== -1 && tags.indexOf('Video') === -1) tags.push('Video');
+  return {
+    id: entry.id,
+    aliases: entry.aliases || [],
+    name: title,
+    icon: curated ? curated.icon : (entry.community ? '🦈' : '🎨'),
+    provider: curated ? curated.provider : studioProviderLabel(entry),
+    desc_ru: curated ? curated.desc_ru : (entry.description || title),
+    desc_en: curated ? curated.desc_en : (entry.description || title),
+    tags: tags,
+    sizes: Array.isArray(entry.sizes) ? entry.sizes.slice() : [],
+    aspectRatios: Array.isArray(entry.aspectRatios) ? entry.aspectRatios.slice() : [],
+    paidOnly: !!entry.paidOnly,
+    health: entry.health || '',
+    curated: !!curated,
+    live: true
+  };
+}
+
+function applyLiveStudioModels(entries) {
+  const seen = {};
+  const built = [];
+  entries.forEach(function (entry) {
+    const model = buildLiveStudioModel(entry);
+    if (seen[model.id]) return;
+    seen[model.id] = true;
+    built.push(model);
+  });
+  if (!built.length) return;
+  built.sort(function (a, b) {
+    const rank = (a.health === 'down' ? 2 : a.health === 'degraded' ? 1 : 0) - (b.health === 'down' ? 2 : b.health === 'degraded' ? 1 : 0);
+    if (rank !== 0) return rank;
+    if (a.curated !== b.curated) return a.curated ? -1 : 1;
+    return String(a.name).localeCompare(String(b.name));
+  });
+  const previous = currentStudioModel;
+  studioModelsCatalog.splice.apply(studioModelsCatalog, [0, studioModelsCatalog.length].concat(built));
+  const matched = findStudioModel(previous);
+  currentStudioModel = (matched || studioModelsCatalog[0]).id;
+  if (storage.get(STUDIO_MODEL_KEY) !== currentStudioModel) storage.set(STUDIO_MODEL_KEY, currentStudioModel);
+}
+
+function hydrateStudioModels(force) {
+  if (studioModelsPromise) return studioModelsPromise;
+  if (studioModelsLiveState === 'ready' && !force) return Promise.resolve();
+  const API = window.NikitaAPI;
+  if (!API || typeof API.listModelsDetailed !== 'function') {
+    studioModelsLiveState = 'error';
+    renderStudioModelCards();
+    return Promise.resolve();
+  }
+  studioModelsLiveState = 'loading';
+  renderStudioModelCards();
+  studioModelsPromise = API.listModelsDetailed('image').then(function (entries) {
+    if (Array.isArray(entries) && entries.length) {
+      applyLiveStudioModels(entries);
+      studioModelsLiveState = 'ready';
+    } else {
+      studioModelsLiveState = 'error';
+    }
+  }).catch(function () {
+    studioModelsLiveState = 'error';
+  }).then(function () {
+    studioModelsPromise = null;
+    updateStudioModelButton();
+    renderStudioModelCards();
+    syncSizeHint();
+    studioModelOptionsKey = '';
+    renderStudioGallery();
+  });
+  return studioModelsPromise;
 }
 
 function getDimensions(ratio) {
@@ -397,18 +546,66 @@ function getDimensions(ratio) {
     case '16:9': return { width: 1280, height: 720 };
     case '9:16': return { width: 720, height: 1280 };
     case '4:3': return { width: 1024, height: 768 };
+    case '3:2': return { width: 1200, height: 800 };
+    case '2:3': return { width: 800, height: 1200 };
+    case '21:9': return { width: 1536, height: 656 };
     default: return { width: 1024, height: 1024 };
   }
 }
 
-function getOutputSize() {
+function parseSizeList(list) {
+  const out = [];
+  (list || []).forEach(function (value) {
+    const match = String(value).match(/^(\d+)\s*[x×]\s*(\d+)$/i);
+    if (!match) return;
+    const width = Number(match[1]);
+    const height = Number(match[2]);
+    if (width > 0 && height > 0) out.push({ width: width, height: height });
+  });
+  return out;
+}
+
+function resolveOutputPlan() {
+  const model = findStudioModel(currentStudioModel) || studioModelsCatalog[0];
   const base = getDimensions(currentAspectRatio);
   const quality = STUDIO_QUALITIES.find(function (q) { return q.id === studioQuality; }) || STUDIO_QUALITIES[0];
   function scale(value) {
     const scaled = Math.round(value * quality.factor / 8) * 8;
     return Math.max(512, Math.min(2048, scaled));
   }
-  return { width: scale(base.width), height: scale(base.height) };
+  let width = scale(base.width);
+  let height = scale(base.height);
+  const allowed = parseSizeList(model && model.sizes);
+  if (allowed.length) {
+    const exact = allowed.find(function (s) { return s.width === width && s.height === height; });
+    if (exact) {
+      width = exact.width;
+      height = exact.height;
+    } else {
+      const targetRatio = width / height;
+      const targetArea = width * height;
+      let best = allowed[0];
+      let bestScore = Infinity;
+      allowed.forEach(function (s) {
+        const score = Math.abs(Math.log((s.width / s.height) / targetRatio)) * 2 + Math.abs(Math.log((s.width * s.height) / targetArea));
+        if (score < bestScore) { bestScore = score; best = s; }
+      });
+      width = best.width;
+      height = best.height;
+    }
+  }
+  const ratios = (model && model.aspectRatios) || [];
+  return {
+    width: width,
+    height: height,
+    aspectRatio: !allowed.length && ratios.indexOf(currentAspectRatio) !== -1 ? currentAspectRatio : '',
+    quality: STUDIO_QUALITY_API[quality.id] || 'standard'
+  };
+}
+
+function getOutputSize() {
+  const plan = resolveOutputPlan();
+  return { width: plan.width, height: plan.height };
 }
 
 function normalizeItem(raw) {
@@ -424,11 +621,14 @@ function normalizeItem(raw) {
     url: url,
     prompt: typeof raw.prompt === 'string' ? raw.prompt : '',
     negative: typeof raw.negative === 'string' ? raw.negative : '',
+    revisedPrompt: typeof raw.revisedPrompt === 'string' ? raw.revisedPrompt : '',
     model: typeof raw.model === 'string' && raw.model ? raw.model : studioModelsCatalog[0].id,
     ratio: ratio,
     width: Number(raw.width) > 0 ? Number(raw.width) : base.width,
     height: Number(raw.height) > 0 ? Number(raw.height) : base.height,
     seed: isFinite(seed) ? seed : 0,
+    mediaType: typeof raw.mediaType === 'string' ? raw.mediaType : '',
+    usage: raw.usage && typeof raw.usage === 'object' ? raw.usage : null,
     favorite: !!raw.favorite,
     created: isFinite(parsedCreated) && parsedCreated > 0 ? parsedCreated : Date.now()
   };
@@ -450,6 +650,23 @@ function migrateGallery(parsed) {
   return items;
 }
 
+function parseGallery(raw) {
+  if (!raw) return null;
+  try {
+    return migrateGallery(JSON.parse(raw));
+  } catch (e) {
+    return null;
+  }
+}
+
+function rawGet(key) {
+  try { return localStorage.getItem(key); } catch (e) { return null; }
+}
+
+function backupGallery(raw) {
+  try { localStorage.setItem(STUDIO_BACKUP_KEY, raw); } catch (e) {}
+}
+
 function readGallery() {
   let raw = null;
   try {
@@ -458,27 +675,67 @@ function readGallery() {
     studioStorageOk = false;
     return [];
   }
-  if (!raw) return [];
-  let parsed = null;
-  try {
-    parsed = JSON.parse(raw);
-  } catch (e) {
-    try { localStorage.setItem(STUDIO_BACKUP_KEY, raw); } catch (e2) {}
-    sNotify(st('storage_recovered'), true);
+  const backup = rawGet(STUDIO_BACKUP_KEY);
+  if (!raw) {
+    const restored = parseGallery(backup);
+    if (restored && restored.length) {
+      sNotify(st('storage_recovered'), true);
+      return restored;
+    }
     return [];
   }
-  const items = migrateGallery(parsed);
-  if (!items) {
-    try { localStorage.setItem(STUDIO_BACKUP_KEY, raw); } catch (e2) {}
+  const items = parseGallery(raw);
+  if (items) return items;
+  const restored = parseGallery(backup);
+  if (restored && restored.length) {
     sNotify(st('storage_recovered'), true);
-    return [];
+    return restored;
   }
-  return items;
+  backupGallery(raw);
+  sNotify(st('storage_lost'), true);
+  return [];
+}
+
+function galleryPayload(list) {
+  return JSON.stringify({ version: STUDIO_VERSION, items: list });
+}
+
+function oldestIndex(list, predicate) {
+  let index = -1;
+  let stamp = Infinity;
+  list.forEach(function (item, i) {
+    if (predicate && !predicate(item)) return;
+    if (item.created < stamp) { stamp = item.created; index = i; }
+  });
+  return index;
+}
+
+function enforceGalleryLimits() {
+  let trimmed = false;
+  while (studioGallery.length > STUDIO_MAX_ITEMS) {
+    let index = oldestIndex(studioGallery, function (item) { return !item.favorite; });
+    if (index < 0) index = oldestIndex(studioGallery);
+    if (index < 0) break;
+    studioGallery.splice(index, 1);
+    trimmed = true;
+  }
+  let payload = galleryPayload(studioGallery);
+  while (payload.length > STUDIO_MAX_BYTES && studioGallery.length > 1) {
+    let index = oldestIndex(studioGallery, function (item) { return !item.favorite && item.url.indexOf('data:') === 0; });
+    if (index < 0) index = oldestIndex(studioGallery, function (item) { return !item.favorite; });
+    if (index < 0) index = oldestIndex(studioGallery);
+    if (index < 0) break;
+    studioGallery.splice(index, 1);
+    trimmed = true;
+    payload = galleryPayload(studioGallery);
+  }
+  if (trimmed) sNotify(st('trimmed'), true);
+  return trimmed;
 }
 
 function persistGallery() {
   if (!studioStorageOk) return false;
-  const payload = JSON.stringify({ version: STUDIO_VERSION, items: studioGallery });
+  const payload = galleryPayload(studioGallery);
   try {
     localStorage.setItem(STUDIO_GALLERY_KEY, payload);
     return true;
@@ -500,6 +757,14 @@ function persistView() {
   storage.set(STUDIO_VIEW_KEY, JSON.stringify(studioView));
 }
 
+function persistViewSoon() {
+  if (studioViewTimer) clearTimeout(studioViewTimer);
+  studioViewTimer = setTimeout(function () {
+    studioViewTimer = null;
+    persistView();
+  }, STUDIO_VIEW_DEBOUNCE);
+}
+
 function readView() {
   const raw = storage.get(STUDIO_VIEW_KEY);
   if (!raw) return;
@@ -512,6 +777,10 @@ function readView() {
     studioView.favorites = !!parsed.favorites;
     studioView.sort = ['manual', 'newest', 'oldest', 'model'].indexOf(parsed.sort) !== -1 ? parsed.sort : 'manual';
   } catch (e) {}
+}
+
+function snapshotGallery() {
+  return studioGallery.map(function (item) { return Object.assign({}, item); });
 }
 
 function pushStudioUndo(snapshot) {
@@ -530,9 +799,10 @@ function clearStudioUndo() {
 
 function performStudioUndo() {
   if (!studioUndo) return;
-  studioGallery = studioUndo.slice();
+  studioGallery = studioUndo.map(function (item) { return Object.assign({}, item); });
   clearStudioUndo();
   studioSelected.clear();
+  studioModelOptionsKey = '';
   persistGallery();
   renderStudioGallery();
   sNotify(st('restored'));
@@ -544,16 +814,21 @@ function undoAction() {
 
 function deriveItems() {
   let list = studioGallery.slice();
-  const query = studioView.query.trim().toLowerCase();
+  const query = sNorm(studioView.query);
   if (query) {
     list = list.filter(function (item) {
-      return (item.prompt || '').toLowerCase().indexOf(query) !== -1 ||
-        (item.negative || '').toLowerCase().indexOf(query) !== -1 ||
-        sModelLabel(item.model).toLowerCase().indexOf(query) !== -1 ||
+      return sNorm(item.prompt).indexOf(query) !== -1 ||
+        sNorm(item.negative).indexOf(query) !== -1 ||
+        sNorm(sModelLabel(item.model)).indexOf(query) !== -1 ||
         String(item.seed).indexOf(query) !== -1;
     });
   }
-  if (studioView.model !== 'all') list = list.filter(function (item) { return item.model === studioView.model; });
+  if (studioView.model !== 'all') {
+    list = list.filter(function (item) {
+      const model = findStudioModel(item.model);
+      return item.model === studioView.model || (model && model.id === studioView.model);
+    });
+  }
   if (studioView.ratio !== 'all') list = list.filter(function (item) { return item.ratio === studioView.ratio; });
   if (studioView.favorites) list = list.filter(function (item) { return item.favorite; });
   if (studioView.sort === 'newest') list.sort(function (a, b) { return b.created - a.created; });
@@ -625,6 +900,8 @@ function buildParams() {
     studioQualitySelectEl.appendChild(option);
   });
   studioQualitySelectEl.value = studioQuality;
+  studioQualitySelectEl.id = 'studio-quality-select';
+  qualityLabel.htmlFor = 'studio-quality-select';
   studioQualitySelectEl.addEventListener('change', function () {
     studioQuality = studioQualitySelectEl.value;
     storage.set(STUDIO_QUALITY_KEY, studioQuality);
@@ -641,6 +918,8 @@ function buildParams() {
   studioSeedInputEl.min = '0';
   studioSeedInputEl.max = '999999';
   studioSeedInputEl.step = '1';
+  studioSeedInputEl.id = 'studio-seed-input';
+  seedLabel.htmlFor = 'studio-seed-input';
   Object.assign(studioSeedInputEl.style, {
     width: '104px',
     background: 'var(--bg-card)',
@@ -648,7 +927,7 @@ function buildParams() {
     borderRadius: 'var(--radius-xs)',
     color: 'var(--text-primary)',
     fontFamily: 'inherit',
-    fontSize: '0.8rem',
+    fontSize: '16px',
     padding: '6px 8px',
     minHeight: '32px',
     outline: 'none'
@@ -665,12 +944,11 @@ function buildParams() {
     storage.set(STUDIO_SEED_KEY, String(studioSeed));
   }, { background: 'var(--bg-card)', color: 'var(--text-secondary)', borderColor: 'var(--border-color)' });
   diceBtn.dataset.studioLabel = 'seed_random';
-  studioSeedLockBtn = sIconBtn(S_ICON_STAR, st('seed_lock'), function () {
+  studioSeedLockBtn = sIconBtn(S_ICON_UNLOCK, st('seed_lock'), function () {
     studioSeedLock = !studioSeedLock;
     storage.set(STUDIO_SEED_LOCK_KEY, studioSeedLock ? '1' : '0');
     syncSeedLock();
   }, { background: 'var(--bg-card)', color: 'var(--text-secondary)', borderColor: 'var(--border-color)' });
-  studioSeedLockBtn.innerHTML = '';
   seedGroup.append(seedLabel, studioSeedInputEl, diceBtn, studioSeedLockBtn);
 
   const negativeGroup = sEl('div', { display: 'flex', alignItems: 'center', gap: '8px', flex: '1', minWidth: '220px' });
@@ -681,6 +959,8 @@ function buildParams() {
   studioNegativeEl.type = 'text';
   studioNegativeEl.maxLength = 300;
   studioNegativeEl.value = studioNegative;
+  studioNegativeEl.id = 'studio-negative-input';
+  negativeLabel.htmlFor = 'studio-negative-input';
   Object.assign(studioNegativeEl.style, {
     flex: '1',
     minWidth: '120px',
@@ -701,6 +981,7 @@ function buildParams() {
   negativeGroup.append(negativeLabel, studioNegativeEl);
 
   studioSizeHintEl = sEl('span', { fontSize: '0.72rem', color: 'var(--text-muted)', whiteSpace: 'nowrap', marginLeft: 'auto' });
+  studioSizeHintEl.setAttribute('aria-live', 'polite');
 
   studioParamsEl.append(qualityGroup, seedGroup, negativeGroup, studioSizeHintEl);
   studioControlsCard.appendChild(studioParamsEl);
@@ -710,9 +991,7 @@ function buildParams() {
 
 function syncSeedLock() {
   if (!studioSeedLockBtn) return;
-  studioSeedLockBtn.innerHTML = studioSeedLock
-    ? '<svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
-    : '<svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>';
+  studioSeedLockBtn.innerHTML = studioSeedLock ? S_ICON_LOCK : S_ICON_UNLOCK;
   const label = studioSeedLock ? st('seed_unlock') : st('seed_lock');
   studioSeedLockBtn.title = label;
   studioSeedLockBtn.setAttribute('aria-label', label);
@@ -723,8 +1002,8 @@ function syncSeedLock() {
 
 function syncSizeHint() {
   if (!studioSizeHintEl) return;
-  const size = getOutputSize();
-  studioSizeHintEl.textContent = st('size_hint') + ': ' + size.width + '×' + size.height;
+  const plan = resolveOutputPlan();
+  studioSizeHintEl.textContent = st('size_hint') + ': ' + plan.width + '×' + plan.height;
 }
 
 function buildToolbar() {
@@ -738,10 +1017,16 @@ function buildToolbar() {
   studioSearchEl = document.createElement('input');
   studioSearchEl.type = 'text';
   studioSearchEl.value = studioView.query;
+  studioSearchEl.setAttribute('autocomplete', 'off');
+  studioSearchEl.setAttribute('spellcheck', 'false');
   studioSearchEl.addEventListener('input', function () {
     studioView.query = studioSearchEl.value;
-    persistView();
-    renderStudioGallery();
+    persistViewSoon();
+    if (studioSearchTimer) clearTimeout(studioSearchTimer);
+    studioSearchTimer = setTimeout(function () {
+      studioSearchTimer = null;
+      renderStudioGallery();
+    }, STUDIO_SEARCH_DEBOUNCE);
   });
   searchWrap.appendChild(studioSearchEl);
 
@@ -786,6 +1071,7 @@ function buildToolbar() {
   studioUndoChipEl.style.borderColor = 'var(--accent-blue)';
   studioUndoChipEl.style.color = 'var(--accent-blue)';
   studioCountEl = sEl('span', { fontSize: '0.72rem', color: 'var(--text-muted)', marginLeft: 'auto' });
+  studioCountEl.setAttribute('aria-live', 'polite');
   pillsRow.append(studioFavPillEl, studioResetPillEl, studioUndoChipEl, studioCountEl);
 
   studioBulkBarEl = sEl('div', {
@@ -801,6 +1087,7 @@ function buildToolbar() {
 
   studioToolbarEl.append(searchRow, pillsRow, studioBulkBarEl);
   studioGallerySection.insertBefore(studioToolbarEl, studioGridEl);
+  studioGridEl.setAttribute('role', 'group');
   refreshToolbarLabels();
 }
 
@@ -809,6 +1096,7 @@ function refreshToolbarLabels() {
     studioSearchEl.placeholder = st('search_gallery');
     studioSearchEl.setAttribute('aria-label', st('search_gallery'));
   }
+  if (studioGridEl) studioGridEl.setAttribute('aria-label', st('gallery_label'));
   if (studioSortEl) {
     studioSortEl.setAttribute('aria-label', st('sort'));
     const labels = { manual: st('sort_manual'), newest: st('sort_newest'), oldest: st('sort_oldest'), model: st('sort_model') };
@@ -871,7 +1159,9 @@ function syncModelFilterOptions() {
   if (!studioModelFilterEl) return;
   const models = [];
   studioGallery.forEach(function (item) {
-    if (models.indexOf(item.model) === -1) models.push(item.model);
+    const model = findStudioModel(item.model);
+    const id = model ? model.id : item.model;
+    if (models.indexOf(id) === -1) models.push(id);
   });
   const key = models.join('|') + '::' + studioView.model + '::' + (typeof currentLang !== 'undefined' ? currentLang : 'ru');
   if (key === studioModelOptionsKey) return;
@@ -902,23 +1192,25 @@ function resetStudioFilters() {
   studioView.favorites = false;
   studioView.sort = 'manual';
   if (studioSearchEl) studioSearchEl.value = '';
+  if (studioSearchTimer) { clearTimeout(studioSearchTimer); studioSearchTimer = null; }
   studioModelOptionsKey = '';
   persistView();
   refreshToolbarLabels();
   renderStudioGallery();
 }
 
-function renderBulkBar() {
+function renderBulkBar(items) {
   if (!studioBulkBarEl) return;
   studioBulkBarEl.innerHTML = '';
   if (!studioSelected.size) {
     studioBulkBarEl.style.display = 'none';
     return;
   }
+  const list = items || deriveItems();
   studioBulkBarEl.style.display = 'flex';
-  studioBulkBarEl.appendChild(sEl('span', { fontSize: '0.76rem', fontWeight: '600', color: 'var(--text-primary)' }, st('selected_count') + ': ' + studioSelected.size));
+  studioBulkBarEl.appendChild(sEl('span', { fontSize: '0.76rem', fontWeight: '600', color: 'var(--text-primary)' }, st('selected_count') + ': ' + sNumber(studioSelected.size)));
   studioBulkBarEl.appendChild(sPill(st('select_all'), function () {
-    deriveItems().forEach(function (item) { studioSelected.add(item.id); });
+    list.forEach(function (item) { studioSelected.add(item.id); });
     renderStudioGallery();
   }));
   studioBulkBarEl.appendChild(sPill(st('favorite_selected'), function () {
@@ -954,8 +1246,9 @@ function buildEmpty() {
     background: 'var(--bg-secondary)'
   });
   const mark = sEl('div', { fontSize: '2rem', lineHeight: '1' }, filtered ? '🔍' : '🎨');
+  mark.setAttribute('aria-hidden', 'true');
   const title = sEl('div', { fontSize: '0.95rem', fontWeight: '700', color: 'var(--text-primary)' }, filtered ? st('nothing_found') : st('empty_title'));
-  const body = sEl('div', { fontSize: '0.8rem', color: 'var(--text-secondary)', maxWidth: '420px' }, filtered ? st('reset_filters') : st('empty_body'));
+  const body = sEl('div', { fontSize: '0.8rem', color: 'var(--text-secondary)', maxWidth: '420px' }, filtered ? st('nothing_found_body') : st('empty_body'));
   wrap.append(mark, title, body);
   wrap.appendChild(sPill(filtered ? st('reset_filters') : st('empty_action'), function () {
     if (filtered) {
@@ -967,16 +1260,28 @@ function buildEmpty() {
   return wrap;
 }
 
+function moveStudioItem(id, delta) {
+  if (studioView.sort !== 'manual') return;
+  const list = deriveItems();
+  const index = list.findIndex(function (item) { return item.id === id; });
+  if (index < 0) return;
+  const target = list[index + delta];
+  if (!target) return;
+  reorderStudio(id, target.id, delta > 0);
+  const card = studioGridEl ? studioGridEl.querySelector('.studio-card[data-id="' + CSS.escape(id) + '"]') : null;
+  if (card) card.focus();
+}
+
 function buildCard(item) {
   const card = sEl('div');
   card.className = 'studio-card';
   card.dataset.id = item.id;
   card.tabIndex = 0;
-  card.setAttribute('role', 'button');
-  card.setAttribute('aria-label', item.prompt ? item.prompt.slice(0, 80) : st('open_item'));
+  card.setAttribute('role', 'group');
+  card.setAttribute('aria-label', item.prompt ? item.prompt.slice(0, 80) : st('preview'));
   const manual = studioView.sort === 'manual';
   card.draggable = manual;
-  if (manual) card.title = st('drag_hint');
+  if (manual && !sTouchUi()) card.title = st('drag_hint');
   if (studioSelected.has(item.id)) {
     card.style.borderColor = 'var(--accent-blue)';
     card.style.boxShadow = '0 0 0 2px var(--accent-blue) inset';
@@ -1018,6 +1323,7 @@ function buildCard(item) {
   checkbox.style.accentColor = 'var(--accent-blue)';
   checkbox.style.cursor = 'pointer';
   checkbox.addEventListener('click', function (e) { e.stopPropagation(); });
+  checkbox.addEventListener('keydown', function (e) { e.stopPropagation(); });
   checkbox.addEventListener('change', function () {
     if (checkbox.checked) studioSelected.add(item.id);
     else studioSelected.delete(item.id);
@@ -1040,6 +1346,7 @@ function buildCard(item) {
     color: item.favorite ? 'var(--warning)' : '#ffffff',
     borderColor: item.favorite ? 'var(--warning)' : 'rgba(255, 255, 255, 0.2)'
   });
+  favBtn.setAttribute('aria-pressed', item.favorite ? 'true' : 'false');
   if (item.favorite) favBtn.querySelector('svg').setAttribute('fill', 'currentColor');
   card.appendChild(favBtn);
 
@@ -1056,14 +1363,27 @@ function buildCard(item) {
   actions.appendChild(sIconBtn(S_ICON_WAND, st('reuse_prompt'), function () { reusePrompt(item); }));
   actions.appendChild(sIconBtn(S_ICON_COPY, st('copy_prompt'), function () { copyPrompt(item); }));
   actions.appendChild(sIconBtn(S_ICON_DOWNLOAD, st('download'), function () { downloadItem(item); }));
+  if (manual) {
+    actions.appendChild(sIconBtn(S_ICON_LEFT, st('move_left'), function () { moveStudioItem(item.id, -1); }));
+    actions.appendChild(sIconBtn(S_ICON_RIGHT, st('move_right'), function () { moveStudioItem(item.id, 1); }));
+  }
   const delBtn = sIconBtn(S_ICON_TRASH, st('delete_item'), function () { deleteItem(item.id); });
   delBtn.style.borderColor = 'rgba(248, 113, 113, 0.5)';
   actions.appendChild(delBtn);
   overlay.appendChild(actions);
   card.appendChild(overlay);
 
-  card.addEventListener('click', function () { openLightbox(item.id); });
+  card.addEventListener('click', function (e) {
+    if (e.target.closest('button, input, label')) return;
+    openLightbox(item.id);
+  });
   card.addEventListener('keydown', function (e) {
+    if (e.target !== card) return;
+    if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      e.preventDefault();
+      moveStudioItem(item.id, e.key === 'ArrowRight' ? 1 : -1);
+      return;
+    }
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       openLightbox(item.id);
@@ -1096,7 +1416,10 @@ function buildCard(item) {
       card.style.outline = '';
       if (!studioDragId || studioDragId === item.id) return;
       const rect = card.getBoundingClientRect();
-      reorderStudio(studioDragId, item.id, e.clientY > rect.top + rect.height / 2);
+      const vertical = rect.height ? (e.clientY - rect.top) / rect.height : 0.5;
+      const horizontal = rect.width ? (e.clientX - rect.left) / rect.width : 0.5;
+      const after = vertical > 0.6 || (vertical >= 0.4 && horizontal > 0.5);
+      reorderStudio(studioDragId, item.id, after);
       studioDragId = null;
     });
   }
@@ -1116,13 +1439,7 @@ function showCardError(card, item) {
   icon.innerHTML = S_ICON_ALERT;
   const text = sEl('div', { fontSize: '0.76rem', color: 'var(--text-secondary)' }, st('load_failed'));
   const row = sEl('div', { display: 'flex', gap: '6px', flexWrap: 'wrap', justifyContent: 'center' });
-  row.appendChild(sPill(st('retry_load'), function () {
-    const url = item.url;
-    item.url = '';
-    persistGallery();
-    item.url = url;
-    renderStudioGallery();
-  }));
+  row.appendChild(sPill(st('retry_load'), function () { renderStudioGallery(); }));
   row.appendChild(sPill(st('regenerate'), function () { reusePrompt(item, true); }));
   const del = sPill(st('delete_item'), function () { deleteItem(item.id); });
   del.style.borderColor = 'var(--error)';
@@ -1141,13 +1458,41 @@ function buildLoadingCard() {
   box.className = 'studio-card-loading';
   const spinner = sEl('div');
   spinner.className = 'studio-spinner';
-  const label = sEl('span', null, t('studio_generating'));
+  const label = sEl('span', null, st('generating'));
   const timer = sEl('span', { fontSize: '0.72rem', color: 'var(--text-muted)' }, '0 ' + st('elapsed'));
   const cancel = sPill(st('cancel'), stopStudioGeneration);
   box.append(spinner, label, timer, cancel);
   card.appendChild(box);
   card._timerEl = timer;
   return card;
+}
+
+function restoreGenerationParams(params) {
+  if (!params) return;
+  if (studioPromptEl) {
+    studioPromptEl.value = params.prompt;
+    studioPromptEl.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  studioNegative = params.negative || '';
+  if (studioNegativeEl) studioNegativeEl.value = studioNegative;
+  storage.set(STUDIO_NEGATIVE_KEY, studioNegative);
+  if (STUDIO_RATIOS.indexOf(params.ratio) !== -1) setAspectRatio(params.ratio);
+  if (params.quality && STUDIO_QUALITIES.some(function (q) { return q.id === params.quality; })) {
+    studioQuality = params.quality;
+    storage.set(STUDIO_QUALITY_KEY, studioQuality);
+    if (studioQualitySelectEl) studioQualitySelectEl.value = studioQuality;
+  }
+  if (findStudioModel(params.model)) selectStudioModel(params.model, true);
+  if (isFinite(params.seed)) {
+    studioSeed = params.seed;
+    studioSeedLock = true;
+    storage.set(STUDIO_SEED_KEY, String(params.seed));
+    storage.set(STUDIO_SEED_LOCK_KEY, '1');
+    if (studioSeedInputEl) studioSeedInputEl.value = String(params.seed);
+    syncSeedLock();
+  }
+  syncSizeHint();
+  syncGenerateButton();
 }
 
 function buildGenerationErrorCard(message, params) {
@@ -1164,10 +1509,7 @@ function buildGenerationErrorCard(message, params) {
   const row = sEl('div', { display: 'flex', gap: '6px', flexWrap: 'wrap', justifyContent: 'center' });
   row.appendChild(sPill(st('retry_generation'), function () {
     studioErrorCard = null;
-    if (studioPromptEl && params) {
-      studioPromptEl.value = params.prompt;
-      studioPromptEl.dispatchEvent(new Event('input', { bubbles: true }));
-    }
+    restoreGenerationParams(params);
     generateStudioImage();
   }));
   row.appendChild(sPill(st('dismiss'), function () {
@@ -1181,6 +1523,10 @@ function buildGenerationErrorCard(message, params) {
 
 function renderStudioGallery() {
   if (!studioGridEl) return;
+  const active = document.activeElement;
+  const activeCard = active && active.closest ? active.closest('.studio-card') : null;
+  const activeId = activeCard && studioGridEl.contains(activeCard) ? activeCard.dataset.id : null;
+
   studioGridEl.innerHTML = '';
   if (studioGeneration && studioGeneration.card) studioGridEl.appendChild(studioGeneration.card);
   if (studioErrorCard) studioGridEl.appendChild(studioErrorCard);
@@ -1194,11 +1540,18 @@ function renderStudioGallery() {
     if (!validIds[id]) studioSelected.delete(id);
   });
 
-  if (studioCountEl) studioCountEl.textContent = items.length + ' / ' + studioGallery.length + ' ' + st('items_count');
+  if (studioCountEl) {
+    studioCountEl.textContent = sNumber(items.length) + ' / ' + sNumber(studioGallery.length) + ' ' + sPlural('items_count', studioGallery.length);
+  }
   syncModelFilterOptions();
-  renderBulkBar();
+  renderBulkBar(items);
   if (studioUndoChipEl) studioUndoChipEl.style.display = studioUndo ? 'inline-flex' : 'none';
-  if (studioLightboxModal && studioLightboxModal.style.display === 'flex') syncLightbox();
+  if (studioLightboxModal && studioLightboxModal.style.display === 'flex') syncLightbox(items);
+
+  if (activeId) {
+    const restored = studioGridEl.querySelector('.studio-card[data-id="' + CSS.escape(activeId) + '"]');
+    if (restored) restored.focus();
+  }
 }
 
 function reorderStudio(dragId, targetId, after) {
@@ -1223,10 +1576,11 @@ function toggleFavorite(id) {
 function deleteItem(id) {
   const index = studioGallery.findIndex(function (i) { return i.id === id; });
   if (index < 0) return;
-  pushStudioUndo(studioGallery.slice());
+  pushStudioUndo(snapshotGallery());
   studioGallery.splice(index, 1);
   studioSelected.delete(id);
   if (studioLightboxId === id) closeLightbox();
+  studioModelOptionsKey = '';
   persistGallery();
   renderStudioGallery();
   sNotify(st('deleted_one'), false, undoAction());
@@ -1235,13 +1589,14 @@ function deleteItem(id) {
 function deleteSelected() {
   if (!studioSelected.size) return;
   const count = studioSelected.size;
-  pushStudioUndo(studioGallery.slice());
+  pushStudioUndo(snapshotGallery());
   studioGallery = studioGallery.filter(function (item) { return !studioSelected.has(item.id); });
   if (studioLightboxId && studioSelected.has(studioLightboxId)) closeLightbox();
   studioSelected.clear();
+  studioModelOptionsKey = '';
   persistGallery();
   renderStudioGallery();
-  sNotify(st('deleted_many') + count, false, undoAction());
+  sNotify(st('deleted_many') + sNumber(count), false, undoAction());
 }
 
 function clearStudioGallery() {
@@ -1250,9 +1605,10 @@ function clearStudioGallery() {
     return;
   }
   if (!confirm(st('confirm_clear'))) return;
-  pushStudioUndo(studioGallery.slice());
+  pushStudioUndo(snapshotGallery());
   studioGallery = [];
   studioSelected.clear();
+  studioModelOptionsKey = '';
   closeLightbox();
   persistGallery();
   renderStudioGallery();
@@ -1266,7 +1622,7 @@ function reusePrompt(item, generate) {
   if (studioNegativeEl) studioNegativeEl.value = studioNegative;
   storage.set(STUDIO_NEGATIVE_KEY, studioNegative);
   if (STUDIO_RATIOS.indexOf(item.ratio) !== -1) setAspectRatio(item.ratio);
-  if (studioModelsCatalog.some(function (m) { return m.id === item.model; })) selectStudioModel(item.model, true);
+  if (findStudioModel(item.model)) selectStudioModel(item.model, true);
   if (isFinite(item.seed)) {
     studioSeed = item.seed;
     if (studioSeedInputEl) studioSeedInputEl.value = String(item.seed);
@@ -1291,6 +1647,7 @@ async function copyPrompt(item) {
     }
   } catch (e) {}
   if (!ok) {
+    const previous = document.activeElement;
     try {
       const ta = document.createElement('textarea');
       ta.value = text;
@@ -1301,8 +1658,9 @@ async function copyPrompt(item) {
       ok = document.execCommand('copy');
       ta.remove();
     } catch (e) { ok = false; }
+    if (previous && previous.isConnected && typeof previous.focus === 'function') previous.focus();
   }
-  sNotify(ok ? st('prompt_copied') : t('toast_copy_error'), !ok);
+  sNotify(ok ? st('prompt_copied') : st('copy_error'), !ok);
 }
 
 function extensionFor(type, url) {
@@ -1318,9 +1676,22 @@ function extensionFor(type, url) {
   return 'png';
 }
 
+function triggerDownload(href, filename) {
+  const link = document.createElement('a');
+  link.href = href;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+
 async function downloadItem(item) {
   if (!item || !item.url) return;
-  const name = 'NikitaAI_' + sSlug(item.prompt) + '_' + item.seed + '.';
+  const base = 'NikitaAI_' + sSlug(item.prompt) + '_' + item.seed;
+  if (item.url.indexOf('data:') === 0) {
+    triggerDownload(item.url, base + '.' + extensionFor(item.mediaType, item.url));
+    return;
+  }
   const controller = new AbortController();
   const timer = setTimeout(function () { controller.abort(); }, 20000);
   try {
@@ -1328,18 +1699,23 @@ async function downloadItem(item) {
     if (!response.ok) throw new Error(String(response.status));
     const blob = await response.blob();
     const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = name + extensionFor(blob.type, item.url);
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
+    triggerDownload(url, base + '.' + extensionFor(blob.type || item.mediaType, item.url));
     setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
   } catch (e) {
     window.open(item.url, '_blank', 'noopener');
   } finally {
     clearTimeout(timer);
   }
+}
+
+function retryLightboxImage() {
+  const item = currentLightboxItem();
+  if (!item || !studioLightboxImg) return;
+  if (studioLightboxErrorEl) studioLightboxErrorEl.style.display = 'none';
+  studioLightboxImg.removeAttribute('src');
+  requestAnimationFrame(function () {
+    if (studioLightboxModal && studioLightboxModal.style.display === 'flex') studioLightboxImg.src = item.url;
+  });
 }
 
 function buildLightboxChrome() {
@@ -1351,7 +1727,12 @@ function buildLightboxChrome() {
     studioLightboxPrompt.style.maxHeight = '96px';
     studioLightboxPrompt.style.overflowY = 'auto';
   }
-  studioLightboxErrorEl = sEl('div', { display: 'none', fontSize: '0.78rem', color: 'var(--error)' }, st('load_failed'));
+  studioLightboxErrorEl = sEl('div', { display: 'none', alignItems: 'center', gap: '8px', flexWrap: 'wrap', fontSize: '0.78rem', color: 'var(--error)' });
+  const errorText = sEl('span', null, st('load_failed'));
+  errorText.dataset.studioError = '1';
+  const errorRetry = sPill(st('retry_load'), retryLightboxImage);
+  errorRetry.dataset.studioErrorRetry = '1';
+  studioLightboxErrorEl.append(errorText, errorRetry);
   studioLightboxMetaEl = sEl('div', { display: 'flex', flexWrap: 'wrap', gap: '6px' });
   studioLightboxActionsEl = sEl('div', { display: 'flex', flexWrap: 'wrap', gap: '6px' });
   studioLightboxContent.append(studioLightboxErrorEl, studioLightboxMetaEl, studioLightboxActionsEl);
@@ -1385,7 +1766,7 @@ function buildLightboxChrome() {
 
   if (studioLightboxImg) {
     studioLightboxImg.addEventListener('error', function () {
-      if (studioLightboxErrorEl) studioLightboxErrorEl.style.display = 'block';
+      if (studioLightboxErrorEl && studioLightboxImg.getAttribute('src')) studioLightboxErrorEl.style.display = 'flex';
     });
     studioLightboxImg.addEventListener('load', function () {
       if (studioLightboxErrorEl) studioLightboxErrorEl.style.display = 'none';
@@ -1412,7 +1793,7 @@ function metaChip(label, value) {
   return chip;
 }
 
-function syncLightbox() {
+function syncLightbox(items) {
   const item = currentLightboxItem();
   if (!item) {
     closeLightbox();
@@ -1460,9 +1841,9 @@ function syncLightbox() {
   }
   if (studioLightboxDownload) {
     studioLightboxDownload.href = item.url;
-    studioLightboxDownload.download = 'NikitaAI_' + sSlug(item.prompt) + '_' + item.seed + '.png';
+    studioLightboxDownload.download = 'NikitaAI_' + sSlug(item.prompt) + '_' + item.seed + '.' + extensionFor(item.mediaType, item.url);
   }
-  const list = deriveItems();
+  const list = items || deriveItems();
   const index = list.findIndex(function (i) { return i.id === item.id; });
   const canNavigate = !studioLightboxTransient && list.length > 1 && index >= 0;
   if (studioLightboxPrevBtn) {
@@ -1514,6 +1895,7 @@ function closeLightbox() {
   studioLightboxTransient = null;
   studioLightboxId = null;
   if (studioLightboxImg) studioLightboxImg.removeAttribute('src');
+  if (studioLightboxErrorEl) studioLightboxErrorEl.style.display = 'none';
 }
 
 function navigateLightbox(step) {
@@ -1527,7 +1909,7 @@ function navigateLightbox(step) {
   studioLightboxZoom = false;
   applyLightboxZoom();
   if (studioLightboxErrorEl) studioLightboxErrorEl.style.display = 'none';
-  syncLightbox();
+  syncLightbox(list);
 }
 
 function setAspectRatio(ratio) {
@@ -1547,6 +1929,7 @@ function openStudioModelPicker() {
   if (!modal) return;
   renderStudioModelCards();
   modal.style.display = 'flex';
+  hydrateStudioModels(false);
 }
 
 function closeStudioModelPicker() {
@@ -1554,22 +1937,62 @@ function closeStudioModelPicker() {
   if (modal) modal.style.display = 'none';
 }
 
+function studioStatusChips(model) {
+  const chips = [];
+  if (model.paidOnly) chips.push(st('paid'));
+  if (model.health === 'degraded') chips.push(st('health_degraded'));
+  if (model.health === 'down') chips.push(st('health_down'));
+  return chips.map(function (text) {
+    return '<span class="model-tag" style="color:var(--warning);border-color:var(--warning)">' + sEsc(text) + '</span>';
+  }).join('');
+}
+
 function renderStudioModelCards() {
   const grid = document.getElementById('studio-models-grid');
   if (!grid) return;
   grid.innerHTML = '';
+  grid.setAttribute('role', 'group');
+  grid.setAttribute('aria-label', st('filter_model'));
+
+  if (!studioModelsStatusEl) {
+    studioModelsStatusEl = sEl('div', {
+      display: 'none',
+      alignItems: 'center',
+      gap: '8px',
+      flexWrap: 'wrap',
+      fontSize: '0.74rem',
+      color: 'var(--text-secondary)',
+      marginBottom: '8px'
+    });
+    studioModelsStatusEl.setAttribute('aria-live', 'polite');
+    grid.parentNode.insertBefore(studioModelsStatusEl, grid);
+  }
+  studioModelsStatusEl.innerHTML = '';
+  if (studioModelsLiveState === 'loading') {
+    studioModelsStatusEl.style.display = 'flex';
+    studioModelsStatusEl.appendChild(sEl('span', null, st('catalog_loading')));
+  } else if (studioModelsLiveState === 'error') {
+    studioModelsStatusEl.style.display = 'flex';
+    studioModelsStatusEl.appendChild(sEl('span', { color: 'var(--error)' }, st('catalog_error')));
+    studioModelsStatusEl.appendChild(sPill(st('retry'), function () { hydrateStudioModels(true); }));
+  } else {
+    studioModelsStatusEl.style.display = 'none';
+  }
+
   const selected = resolveStudioModel();
   studioModelsCatalog.forEach(function (model) {
     const card = document.createElement('div');
     card.className = 'studio-model-card' + (model.id === selected ? ' selected' : '');
+    card.dataset.id = model.id;
     card.tabIndex = 0;
     card.setAttribute('role', 'button');
     card.setAttribute('aria-pressed', model.id === selected ? 'true' : 'false');
+    card.setAttribute('aria-label', model.name + ' — ' + model.provider);
     const desc = typeof currentLang !== 'undefined' && currentLang === 'en' ? model.desc_en : model.desc_ru;
-    const tags = model.tags.map(function (tag) { return '<span class="model-tag">' + sEsc(tag) + '</span>'; }).join('');
+    const tags = model.tags.map(function (tag) { return '<span class="model-tag">' + sEsc(tag) + '</span>'; }).join('') + studioStatusChips(model);
     card.innerHTML =
       '<div class="studio-model-card-header">' +
-      '<div class="studio-model-card-title"><span>' + sEsc(model.icon) + '</span><span>' + sEsc(model.name) + '</span></div>' +
+      '<div class="studio-model-card-title"><span aria-hidden="true">' + sEsc(model.icon) + '</span><span>' + sEsc(model.name) + '</span></div>' +
       '<span class="studio-model-card-badge">' + sEsc(model.provider) + '</span>' +
       '</div>' +
       '<div class="studio-model-card-desc">' + sEsc(desc) + '</div>' +
@@ -1586,35 +2009,44 @@ function renderStudioModelCards() {
 }
 
 function selectStudioModel(modelId, silent) {
-  const found = studioModelsCatalog.find(function (m) { return m.id === modelId; });
+  const found = findStudioModel(modelId);
   if (!found) return;
   currentStudioModel = found.id;
   storage.set(STUDIO_MODEL_KEY, found.id);
   updateStudioModelButton();
+  syncSizeHint();
   if (!silent) {
     closeStudioModelPicker();
-    sNotify(t('toast_model_updated') + found.name);
+    sNotify(st('model_updated') + found.name);
   }
 }
 
 function updateStudioModelButton() {
   const iconSpan = document.getElementById('studio-model-icon');
   const nameSpan = document.getElementById('studio-model-name');
-  const model = studioModelsCatalog.find(function (m) { return m.id === currentStudioModel; }) || studioModelsCatalog[0];
+  const model = findStudioModel(currentStudioModel) || studioModelsCatalog[0];
+  if (!model) return;
   if (iconSpan) iconSpan.textContent = model.icon;
   if (nameSpan) nameSpan.textContent = model.name;
   const btn = document.getElementById('studio-model-btn');
-  if (btn) btn.setAttribute('aria-label', st('filter_model') + ': ' + model.name);
+  if (btn) {
+    const label = st('filter_model') + ': ' + model.name;
+    btn.setAttribute('aria-label', label);
+    btn.title = label;
+  }
 }
 
 function syncGenerateButton() {
   if (!studioGenerateBtn) return;
   const prompt = studioPromptEl ? studioPromptEl.value.trim() : '';
-  if (studioBtnIconEl) studioBtnIconEl.innerHTML = isGeneratingImage ? S_ICON_STOP : S_ICON_SPARK;
-  if (studioBtnTextEl) studioBtnTextEl.textContent = isGeneratingImage ? st('stop') : t('studio_generate');
+  if (studioBtnIconEl && studioBtnBusy !== isGeneratingImage) {
+    studioBtnIconEl.innerHTML = isGeneratingImage ? S_ICON_STOP : S_ICON_SPARK;
+    studioBtnBusy = isGeneratingImage;
+  }
+  const label = isGeneratingImage ? st('stop') : st('generate');
+  if (studioBtnTextEl && studioBtnTextEl.textContent !== label) studioBtnTextEl.textContent = label;
   studioGenerateBtn.style.background = isGeneratingImage ? 'var(--error)' : '';
   studioGenerateBtn.disabled = !isGeneratingImage && !prompt;
-  const label = isGeneratingImage ? st('stop') : t('studio_generate');
   studioGenerateBtn.title = label;
   studioGenerateBtn.setAttribute('aria-label', label);
 }
@@ -1653,30 +2085,34 @@ function toggleStudioGeneration() {
   else generateStudioImage();
 }
 
+function finishStudioGeneration(gen) {
+  if (gen && gen.timer) clearInterval(gen.timer);
+  if (studioGeneration === gen) studioGeneration = null;
+  isGeneratingImage = false;
+  syncGenerateButton();
+  renderStudioGallery();
+  if (studioRemotePending) {
+    const pending = studioRemotePending;
+    studioRemotePending = null;
+    applyRemoteGallery(pending.raw);
+  }
+}
+
+function studioIsAbort(API, err) {
+  if (API && typeof API.isAbort === 'function') return API.isAbort(err);
+  return !!err && (err.code === 'aborted' || err.name === 'AbortError');
+}
+
 async function generateStudioImage() {
   if (isGeneratingImage) return;
   const prompt = studioPromptEl ? studioPromptEl.value.trim() : '';
   if (!prompt) {
-    sNotify(t('toast_prompt_required'), true);
+    sNotify(st('prompt_required'), true);
     if (studioPromptEl) studioPromptEl.focus();
     return;
   }
 
-  let API = null;
-  try {
-    API = await ensureStudioApi();
-  } catch (e) {
-    sNotify(st('api_missing'), true);
-    return;
-  }
-
-  if (!API.hasToken()) {
-    sNotify(t('toast_auth_required'), true);
-    if (typeof openSettings === 'function') openSettings();
-    return;
-  }
-
-  const size = getOutputSize();
+  const plan = resolveOutputPlan();
   const seed = studioSeedLock && isFinite(studioSeed) ? studioSeed : Math.floor(Math.random() * 1000000);
   if (!studioSeedLock) {
     studioSeed = seed;
@@ -1686,8 +2122,10 @@ async function generateStudioImage() {
   const params = {
     prompt: prompt,
     model: resolveStudioModel(),
-    width: size.width,
-    height: size.height,
+    width: plan.width,
+    height: plan.height,
+    aspectRatio: plan.aspectRatio,
+    quality: studioQuality,
     seed: seed,
     negative: studioNegative.trim(),
     ratio: currentAspectRatio
@@ -1700,17 +2138,40 @@ async function generateStudioImage() {
   const timer = setInterval(function () {
     if (card._timerEl) card._timerEl.textContent = Math.round((Date.now() - started) / 1000) + ' ' + st('elapsed');
   }, 1000);
-  studioGeneration = { controller: controller, card: card, timer: timer, params: params };
+  const gen = { controller: controller, card: card, timer: timer, params: params };
+  studioGeneration = gen;
   isGeneratingImage = true;
   syncGenerateButton();
   renderStudioGallery();
 
+  let API = null;
   try {
+    try {
+      API = await ensureStudioApi();
+    } catch (e) {
+      studioErrorCard = buildGenerationErrorCard(st('api_missing'), params);
+      sNotify(st('api_missing'), true);
+      return;
+    }
+    if (controller.signal.aborted) {
+      sNotify(st('stopped'));
+      return;
+    }
+    if (!API.hasToken()) {
+      const authText = st('auth_required');
+      studioErrorCard = buildGenerationErrorCard(authText, params);
+      sNotify(authText, true);
+      if (typeof openSettings === 'function') openSettings();
+      return;
+    }
+
     const result = await API.generateImage({
       prompt: params.prompt,
       model: params.model,
       width: params.width,
       height: params.height,
+      aspectRatio: params.aspectRatio,
+      quality: STUDIO_QUALITY_API[params.quality] || 'standard',
       seed: params.seed,
       negativePrompt: params.negative,
       signal: controller.signal
@@ -1720,57 +2181,63 @@ async function generateStudioImage() {
       url: result.url,
       prompt: params.prompt,
       negative: params.negative,
-      model: params.model,
+      revisedPrompt: result.revisedPrompt || '',
+      model: result.model || params.model,
       ratio: params.ratio,
-      width: params.width,
-      height: params.height,
-      seed: result.seed,
+      width: result.width || params.width,
+      height: result.height || params.height,
+      seed: isFinite(result.seed) ? result.seed : params.seed,
+      mediaType: result.mediaType || '',
+      usage: result.usage || null,
       created: Date.now(),
       favorite: false
     });
     if (!item) throw new API.ApiError('bad_response');
     studioGallery.unshift(item);
-    if (studioGallery.length > STUDIO_MAX_ITEMS) {
-      const keep = studioGallery.filter(function (entry) { return entry.favorite; });
-      const rest = studioGallery.filter(function (entry) { return !entry.favorite; });
-      studioGallery = keep.concat(rest).slice(0, STUDIO_MAX_ITEMS);
-      sNotify(st('trimmed'), true);
-    }
+    enforceGalleryLimits();
+    studioModelOptionsKey = '';
     persistGallery();
-    if (studioPromptEl) {
+    if (studioPromptEl && studioPromptEl.value.trim() === params.prompt) {
       studioPromptEl.value = '';
       studioPromptEl.style.height = '';
     }
-    sNotify(t('toast_image_generated'), false, { label: st('open_item'), onClick: function () { openLightbox(item.id); } });
+    sNotify(st('image_generated'), false, { label: st('open_item'), onClick: function () { openLightbox(item.id); } });
   } catch (err) {
-    if (API.isAbort(err)) {
+    if (studioIsAbort(API, err)) {
       sNotify(st('stopped'));
     } else {
-      const message = API.describe(err);
+      const message = API && typeof API.describe === 'function' ? API.describe(err) : st('api_missing');
       studioErrorCard = buildGenerationErrorCard(message, params);
       sNotify(message, true, {
         label: st('retry_generation'),
         onClick: function () {
           studioErrorCard = null;
+          restoreGenerationParams(params);
           generateStudioImage();
         }
       });
     }
   } finally {
-    clearInterval(timer);
-    studioGeneration = null;
-    isGeneratingImage = false;
-    syncGenerateButton();
-    renderStudioGallery();
-    if (studioRemotePending) {
-      const pending = studioRemotePending;
-      studioRemotePending = null;
-      applyRemoteGallery(pending);
-    }
+    finishStudioGeneration(gen);
   }
 }
 
+function mergeGalleries(local, remote) {
+  const seen = {};
+  const out = [];
+  local.concat(remote).forEach(function (item) {
+    if (seen[item.id]) return;
+    seen[item.id] = true;
+    out.push(item);
+  });
+  return out;
+}
+
 function applyRemoteGallery(raw) {
+  if (!raw) {
+    persistGallery();
+    return;
+  }
   let parsed = null;
   try {
     parsed = JSON.parse(raw);
@@ -1779,8 +2246,10 @@ function applyRemoteGallery(raw) {
   }
   const items = migrateGallery(parsed);
   if (!items) return;
-  studioGallery = items;
+  studioGallery = mergeGalleries(studioGallery, items);
+  enforceGalleryLimits();
   studioModelOptionsKey = '';
+  persistGallery();
   renderStudioGallery();
 }
 
@@ -1790,7 +2259,12 @@ function refreshStudioUI() {
   updateStudioModelButton();
   syncGenerateButton();
   renderStudioGallery();
-  if (studioLightboxErrorEl) studioLightboxErrorEl.textContent = st('load_failed');
+  if (studioLightboxErrorEl) {
+    const text = studioLightboxErrorEl.querySelector('[data-studio-error]');
+    if (text) text.textContent = st('load_failed');
+    const retry = studioLightboxErrorEl.querySelector('[data-studio-error-retry]');
+    if (retry) retry.textContent = st('retry_load');
+  }
 }
 
 function initStudio() {
@@ -1802,6 +2276,7 @@ function initStudio() {
   currentStudioModel = resolveStudioModel();
   readView();
   studioGallery = readGallery();
+  enforceGalleryLimits();
 
   if (studioGenerateBtn) {
     studioGenerateBtn.removeAttribute('onclick');
@@ -1809,6 +2284,7 @@ function initStudio() {
     studioGenerateBtn.innerHTML = '';
     studioBtnIconEl = sEl('span', { display: 'inline-flex', alignItems: 'center' });
     studioBtnIconEl.innerHTML = S_ICON_SPARK;
+    studioBtnBusy = false;
     studioBtnTextEl = document.createElement('span');
     studioBtnTextEl.id = 'studio-btn-text';
     studioBtnTextEl.setAttribute('data-i18n', 'studio_generate');
@@ -1828,7 +2304,9 @@ function initStudio() {
   renderStudioModelCards();
   syncGenerateButton();
   renderStudioGallery();
+  if (studioGallery.length) backupGallery(galleryPayload(studioGallery));
   if (!studioStorageOk) sNotify(st('storage_unavailable'), true);
+  hydrateStudioModels(false);
 }
 
 function loadStudioGallery() {
@@ -1836,13 +2314,17 @@ function loadStudioGallery() {
 }
 
 window.addEventListener('storage', function (e) {
-  if (e.key !== STUDIO_GALLERY_KEY || !e.newValue) return;
+  if (e.key !== null && e.key !== STUDIO_GALLERY_KEY) return;
+  const raw = e.key === null ? null : e.newValue;
   if (isGeneratingImage) {
-    studioRemotePending = e.newValue;
+    studioRemotePending = { raw: raw };
     return;
   }
-  applyRemoteGallery(e.newValue);
+  applyRemoteGallery(raw);
 });
+
+window.addEventListener('nikita:authorized', function () { hydrateStudioModels(true); });
+window.addEventListener('nikita:unauthorized', function () { hydrateStudioModels(true); });
 
 window.addEventListener('beforeunload', function (e) {
   if (!isGeneratingImage) return;

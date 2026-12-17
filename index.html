@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fastly.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://fastly.jsdelivr.net https://unpkg.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://*.pollinations.ai https://nikitatretiak.github.io; connect-src 'self' https://*.pollinations.ai https://cdn.jsdelivr.net https://fastly.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Nikita AI Hub | Next-Gen AI Studio</title>
 <meta name="description" content="Nikita AI Hub — chat with frontier AI models and generate images. Free, right in your browser.">
 <meta name="theme-color" content="#0a0a0f">
@@ -16,6 +18,9 @@
 <meta property="og:description" content="Chat with frontier AI models and generate images — free, right in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://nikitatretiak.github.io/nik-ai/">
+<meta property="og:site_name" content="Nikita AI Hub">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="en_US">
 <meta property="og:image" content="https://nikitatretiak.github.io/nik-ai/assets/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -27,6 +32,16 @@
 <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Nikita AI Hub","url":"https://nikitatretiak.github.io/nik-ai/","description":"Personal AI studio: chat with frontier models and generate images, free and right in the browser.","applicationCategory":"DesignApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["ru","en"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+<style>
+.skip-link{position:absolute;left:8px;top:-64px;z-index:100000;padding:10px 16px;border-radius:10px;background:#111827;color:#fff;font:600 .9rem system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-decoration:none;transition:top .18s ease}
+.skip-link:focus{top:8px;outline:2px solid #60a5fa;outline-offset:2px}
+.noscript-gate{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#f8fafc;color:#0f172a;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;z-index:99999;text-align:center;padding:20px;line-height:1.5}
+@media(prefers-color-scheme:dark){.noscript-gate{background:#0a0a0f;color:#eaeaea}}
+@media(prefers-reduced-motion:reduce){.skip-link{transition:none}}
+</style>
 <script>
 (function () {
   var d = document.documentElement;
@@ -46,8 +61,10 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://cdn.jsdelivr.net">
-<link rel="preconnect" href="https://cdnjs.cloudflare.com">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link rel="preconnect" href="https://fastly.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
 <script>
 window.__nikAssetFail = function (el) {
   var alts = (el.getAttribute('data-alt') || '').split('|').filter(Boolean);
@@ -58,6 +75,9 @@ window.__nikAssetFail = function (el) {
     clone = document.createElement('link');
     clone.rel = 'stylesheet';
     clone.href = next;
+    if (el.media) clone.media = el.media;
+    var onloadAttr = el.getAttribute('onload');
+    if (onloadAttr) clone.setAttribute('onload', onloadAttr);
   } else {
     clone = document.createElement('script');
     clone.src = next;
@@ -67,6 +87,8 @@ window.__nikAssetFail = function (el) {
       if (typeof renderChatMessages === 'function') renderChatMessages();
     };
   }
+  if (el.crossOrigin) clone.crossOrigin = el.crossOrigin;
+  if (el.integrity) clone.integrity = el.integrity;
   clone.setAttribute('data-alt', alts.join('|'));
   clone.onerror = function () { window.__nikAssetFail(clone); };
   document.head.appendChild(clone);
@@ -75,23 +97,27 @@ window.__nikAssetFail = function (el) {
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap"></noscript>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/tokyo-night-dark.min.css" data-alt="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/styles/tokyo-night-dark.min.css" onerror="__nikAssetFail(this)">
-<script defer src="https://cdn.jsdelivr.net/npm/marked@18.4.1/lib/marked.umd.js" data-alt="https://fastly.jsdelivr.net/npm/marked@18.4.1/lib/marked.umd.js|https://unpkg.com/marked@18.4.1/lib/marked.umd.js" onerror="__nikAssetFail(this)"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.min.js" data-alt="https://fastly.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.min.js|https://unpkg.com/dompurify@3.5.1/dist/purify.min.js" onerror="__nikAssetFail(this)"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" data-alt="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/highlight.min.js|https://unpkg.com/@highlightjs/cdn-assets@11.9.0/highlight.min.js" onerror="__nikAssetFail(this)"></script>
+<link rel="stylesheet" crossorigin="anonymous" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/styles/tokyo-night-dark.min.css" data-alt="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12.0/styles/tokyo-night-dark.min.css" onerror="__nikAssetFail(this)">
+<script defer crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/marked@18.4.1/lib/marked.umd.js" data-alt="https://fastly.jsdelivr.net/npm/marked@18.4.1/lib/marked.umd.js|https://unpkg.com/marked@18.4.1/lib/marked.umd.js" onerror="__nikAssetFail(this)"></script>
+<script defer crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.min.js" data-alt="https://fastly.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.min.js|https://unpkg.com/dompurify@3.5.1/dist/purify.min.js" onerror="__nikAssetFail(this)"></script>
+<script defer crossorigin="anonymous" src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/highlight.min.js" data-alt="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12.0/highlight.min.js|https://unpkg.com/@highlightjs/cdn-assets@11.12.0/highlight.min.js" onerror="__nikAssetFail(this)"></script>
+<link rel="preload" as="style" href="static/css/themes.css">
+<link rel="preload" as="style" href="static/css/layout.css">
+<link rel="preload" as="style" href="static/css/components.css">
+<link rel="preload" as="style" href="static/css/models.css">
+<link rel="preload" as="style" href="static/css/studio.css">
 <link rel="stylesheet" href="static/css/style.css">
 </head>
 <body>
+<a class="skip-link" href="#main-content">К содержимому / Skip to content</a>
 <noscript>
-<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0a0a0f;color:#eaeaea;font-family:system-ui,sans-serif;z-index:99999;text-align:center;padding:20px;">
-Nikita AI Hub требует включённый JavaScript / requires JavaScript enabled.
-</div>
+<div class="noscript-gate">Nikita AI Hub требует включённый JavaScript / requires JavaScript enabled.</div>
 </noscript>
 <header>
-<button type="button" class="menu-btn" id="menu-btn" onclick="toggleSidebar()" aria-label="Чаты" aria-controls="sidebar" aria-expanded="false">
+<button type="button" class="menu-btn" id="menu-btn" onclick="toggleSidebar()" data-i18n-aria="chats" aria-label="Чаты" aria-controls="sidebar" aria-expanded="false">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
 </button>
-<div class="brand-container">
+<div class="brand-container" translate="no">
 <h1>Nikita AI</h1>
 <span class="hub-badge">HUB</span>
 </div>
@@ -134,36 +160,39 @@ Nikita AI Hub требует включённый JavaScript / requires JavaScri
 </div>
 <div class="sidebar-chats" id="sidebar-chats"></div>
 </aside>
-<main id="main-content">
+<main id="main-content" tabindex="-1">
 <div class="view-panel active" id="chat-view" role="tabpanel" aria-labelledby="mode-chat-btn">
-<div id="chat-container">
+<div id="chat-container" data-i18n-aria="mode_chat">
 <div class="typing" id="typing-indicator" aria-hidden="true"><span data-i18n="typing">Печатает</span></div>
 </div>
 <div class="input-area">
-<textarea id="user-input" data-i18n-placeholder="input_placeholder" placeholder="Введите сообщение..." rows="1" enterkeyhint="send"></textarea>
+<textarea id="user-input" data-i18n-placeholder="input_placeholder" data-i18n-aria="input_placeholder" placeholder="Введите сообщение..." rows="1" enterkeyhint="send"></textarea>
 <button type="button" class="btn-primary" data-i18n-title="send" title="Отправить" disabled>
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
 </button>
 </div>
 </div>
-<div class="view-panel" id="studio-view" role="tabpanel" aria-labelledby="mode-studio-btn">
+<div class="view-panel" id="studio-view" role="tabpanel" aria-labelledby="mode-studio-btn" hidden>
 <div class="studio-container">
 <div class="studio-controls-card">
 <div class="studio-input-wrap">
-<textarea id="studio-prompt-input" data-i18n-placeholder="studio_prompt_placeholder" placeholder="Опишите изображение, которое хотите создать..." rows="2" enterkeyhint="send"></textarea>
+<textarea id="studio-prompt-input" data-i18n-placeholder="studio_prompt_placeholder" data-i18n-aria="studio_prompt_placeholder" placeholder="Опишите изображение, которое хотите создать..." rows="2" enterkeyhint="send"></textarea>
 </div>
 <div class="studio-options-row">
 <div class="studio-option-group">
-<label data-i18n="studio_aspect_ratio">Формат:</label>
-<div class="ratio-pills">
+<span class="settings-label" data-i18n="studio_aspect_ratio">Формат:</span>
+<div class="ratio-pills" role="group" data-i18n-aria="studio_aspect_ratio">
 <button type="button" class="ratio-pill active" onclick="setAspectRatio('1:1')" data-ratio="1:1" aria-pressed="true">1:1</button>
 <button type="button" class="ratio-pill" onclick="setAspectRatio('16:9')" data-ratio="16:9" aria-pressed="false">16:9</button>
 <button type="button" class="ratio-pill" onclick="setAspectRatio('9:16')" data-ratio="9:16" aria-pressed="false">9:16</button>
 <button type="button" class="ratio-pill" onclick="setAspectRatio('4:3')" data-ratio="4:3" aria-pressed="false">4:3</button>
+<button type="button" class="ratio-pill" onclick="setAspectRatio('3:2')" data-ratio="3:2" aria-pressed="false">3:2</button>
+<button type="button" class="ratio-pill" onclick="setAspectRatio('2:3')" data-ratio="2:3" aria-pressed="false">2:3</button>
+<button type="button" class="ratio-pill" onclick="setAspectRatio('21:9')" data-ratio="21:9" aria-pressed="false">21:9</button>
 </div>
 </div>
 <div class="studio-option-group">
-<label data-i18n="studio_model_label">Модель:</label>
+<label class="settings-label" for="studio-model-btn" data-i18n="studio_model_label">Модель:</label>
 <button type="button" class="studio-model-btn" id="studio-model-btn" onclick="openStudioModelPicker()" aria-haspopup="dialog" aria-controls="studio-model-modal">
 <span class="studio-model-icon" id="studio-model-icon" aria-hidden="true">🦈</span>
 <span class="studio-model-name" id="studio-model-name">InferencePort Image Ultra</span>
@@ -197,9 +226,9 @@ Nikita AI Hub требует включённый JavaScript / requires JavaScri
 </div>
 <div class="model-search-bar">
 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-<input type="text" id="model-search-input" data-i18n-placeholder="search_models_placeholder" placeholder="Поиск модели или провайдера..." oninput="filterModels()">
+<input type="text" id="model-search-input" data-i18n-placeholder="search_models_placeholder" data-i18n-aria="search_models_placeholder" placeholder="Поиск модели или провайдера..." oninput="filterModels()">
 </div>
-<div class="model-categories" id="model-categories">
+<div class="model-categories" id="model-categories" role="group" data-i18n-aria="model_explorer_title">
 <button type="button" class="category-pill active" onclick="selectModelCategory('all')" data-category="all" data-i18n="cat_all" aria-pressed="true">Все</button>
 <button type="button" class="category-pill" onclick="selectModelCategory('flagship')" data-category="flagship" data-i18n="cat_flagship" aria-pressed="false">👑 Флагманы</button>
 <button type="button" class="category-pill" onclick="selectModelCategory('reasoning')" data-category="reasoning" data-i18n="cat_reasoning" aria-pressed="false">🧠 Рассуждения</button>
@@ -226,13 +255,13 @@ Nikita AI Hub требует включённый JavaScript / requires JavaScri
 <button type="button" class="lightbox-close" onclick="closeLightbox()" data-i18n-title="modal_close" title="Закрыть">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
 </button>
-<img id="lightbox-img" src="" alt="">
+<img id="lightbox-img" alt="" decoding="async" referrerpolicy="no-referrer">
 <div class="lightbox-actions">
 <span id="lightbox-prompt"></span>
-<a id="lightbox-download" class="btn-primary" href="" download="nikita-ai-art.png" rel="noopener">
+<button type="button" id="lightbox-download" class="btn-primary">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-<span data-i18n="download_hd">Скачать в HD</span>
-</a>
+<span data-i18n="download_hd">Скачать изображение</span>
+</button>
 </div>
 </div>
 </div>
@@ -241,25 +270,25 @@ Nikita AI Hub требует включённый JavaScript / requires JavaScri
 <h2 data-i18n="modal_settings_title">Настройки</h2>
 <p id="auth-status-text" data-i18n="auth_status_disconnected">Вы не подключены</p>
 <div class="settings-group">
-<label class="settings-label" data-i18n="theme_label">Тема оформления:</label>
-<div class="theme-grid">
-<div class="theme-tile active" onclick="changeTheme('nikita')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();changeTheme('nikita')}" data-theme-val="nikita" tabindex="0" role="button" aria-pressed="true">
+<span class="settings-label" data-i18n="theme_label">Тема оформления:</span>
+<div class="theme-grid" role="radiogroup" data-i18n-aria="theme_label">
+<div class="theme-tile active" onclick="changeTheme('nikita')" data-theme-val="nikita" tabindex="0" role="radio" aria-checked="true">
 <div class="theme-tile-preview theme-preview-nikita"></div>
 <span class="theme-tile-name" data-i18n="theme_nikita">🌌 Nikita Dark</span>
 </div>
-<div class="theme-tile" onclick="changeTheme('ocean')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();changeTheme('ocean')}" data-theme-val="ocean" tabindex="0" role="button" aria-pressed="false">
+<div class="theme-tile" onclick="changeTheme('ocean')" data-theme-val="ocean" tabindex="-1" role="radio" aria-checked="false">
 <div class="theme-tile-preview theme-preview-ocean"></div>
 <span class="theme-tile-name" data-i18n="theme_ocean">🦈 Midnight Ocean</span>
 </div>
-<div class="theme-tile" onclick="changeTheme('cyberpunk')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();changeTheme('cyberpunk')}" data-theme-val="cyberpunk" tabindex="0" role="button" aria-pressed="false">
+<div class="theme-tile" onclick="changeTheme('cyberpunk')" data-theme-val="cyberpunk" tabindex="-1" role="radio" aria-checked="false">
 <div class="theme-tile-preview theme-preview-cyberpunk"></div>
 <span class="theme-tile-name" data-i18n="theme_cyberpunk">⚡ Cyberpunk Neon</span>
 </div>
-<div class="theme-tile" onclick="changeTheme('oled')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();changeTheme('oled')}" data-theme-val="oled" tabindex="0" role="button" aria-pressed="false">
+<div class="theme-tile" onclick="changeTheme('oled')" data-theme-val="oled" tabindex="-1" role="radio" aria-checked="false">
 <div class="theme-tile-preview theme-preview-oled"></div>
 <span class="theme-tile-name" data-i18n="theme_oled">🖤 OLED Black</span>
 </div>
-<div class="theme-tile" onclick="changeTheme('light')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();changeTheme('light')}" data-theme-val="light" tabindex="0" role="button" aria-pressed="false">
+<div class="theme-tile" onclick="changeTheme('light')" data-theme-val="light" tabindex="-1" role="radio" aria-checked="false">
 <div class="theme-tile-preview theme-preview-light"></div>
 <span class="theme-tile-name" data-i18n="theme_light">☀️ Clean Light</span>
 </div>

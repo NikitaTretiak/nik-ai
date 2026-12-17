@@ -1,15 +1,21 @@
-const VERSION = 'nikita-ai-v2.0.0';
-const SHELL_CACHE = VERSION + '-shell';
+const APP_PREFIX = 'nikita-ai-';
+const VERSION = 'nikita-ai-v2.1.0';
+const META_CACHE = VERSION + '-meta';
+const META_KEY = './state';
 const RUNTIME_CACHE = VERSION + '-runtime';
 const VENDOR_CACHE = VERSION + '-vendor';
+const MEDIA_CACHE = VERSION + '-media';
 const RUNTIME_LIMIT = 70;
 const VENDOR_LIMIT = 45;
+const MEDIA_LIMIT = 12;
 const NAV_TIMEOUT = 3500;
 
-const SHELL_FILES = [
-  './',
-  './index.html',
-  './404.html',
+const SCOPE_URL = new URL('./', self.location.href);
+const INDEX_URL = new URL('index.html', SCOPE_URL).href;
+const INDEX_PATH = new URL(INDEX_URL).pathname;
+const NOT_FOUND_URL = new URL('404.html', SCOPE_URL).href;
+
+const CRITICAL_FILES = [
   './manifest.webmanifest',
   './static/css/style.css',
   './static/css/themes.css',
@@ -25,25 +31,64 @@ const SHELL_FILES = [
   './static/js/chat.js',
   './static/js/studio.js',
   './static/js/main.js',
-  './static/js/pwa.js',
-  './assets/icons/favicon.svg',
-  './assets/icons/icon-512.svg'
+  './static/js/pwa.js'
 ];
 
 const OPTIONAL_FILES = [
+  './404.html',
+  './assets/icons/favicon.svg',
+  './assets/icons/icon-512.svg',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
   './assets/icons/apple-touch-icon.png',
-  './assets/og-image.png'
+  './assets/og-image.png',
+  './assets/icons/icon-maskable-512.png'
 ];
 
 const API_HOSTS = ['gen.pollinations.ai', 'enter.pollinations.ai', 'image.pollinations.ai', 'text.pollinations.ai'];
+const MEDIA_HOSTS = ['media.pollinations.ai'];
 const VENDOR_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'unpkg.com', 'fastly.jsdelivr.net'];
 
-function timer(ms) {
-  return new Promise(function (resolve, reject) {
-    setTimeout(function () { reject(new Error('navigation-timeout')); }, ms);
-  });
+let metaPromise = null;
+
+function extend(event, promise) {
+  try {
+    event.waitUntil(Promise.resolve(promise).catch(function () {}));
+  } catch (e) {}
+}
+
+function hashText(value) {
+  let hash = 5381;
+  for (let i = 0; i < value.length; i++) {
+    hash = ((hash << 5) + hash + value.charCodeAt(i)) | 0;
+  }
+  return (hash >>> 0).toString(36);
+}
+
+function buildId(etag, text) {
+  const clean = String(etag || '').replace(/[^a-zA-Z0-9]/g, '');
+  return clean ? clean.slice(-24) : hashText(text);
+}
+
+function readMeta() {
+  if (!metaPromise) {
+    metaPromise = caches.open(META_CACHE)
+      .then(function (cache) { return cache.match(META_KEY); })
+      .then(function (response) { return response ? response.json() : null; })
+      .catch(function () { return null; });
+  }
+  return metaPromise;
+}
+
+function writeMeta(state) {
+  metaPromise = Promise.resolve(state);
+  return caches.open(META_CACHE)
+    .then(function (cache) {
+      return cache.put(META_KEY, new Response(JSON.stringify(state), {
+        headers: { 'Content-Type': 'application/json' }
+      }));
+    })
+    .catch(function () {});
 }
 
 async function trim(cacheName, limit) {
@@ -54,81 +99,205 @@ async function trim(cacheName, limit) {
   } catch (e) {}
 }
 
-async function precache() {
-  const cache = await caches.open(SHELL_CACHE);
-  await Promise.all(SHELL_FILES.map(function (file) {
-    return cache.add(new Request(file, { cache: 'reload' })).catch(function () {});
+async function cleanupCaches(keep) {
+  try {
+    const names = await caches.keys();
+    await Promise.all(names.map(function (name) {
+      if (name.indexOf(APP_PREFIX) !== 0) return null;
+      if (keep.indexOf(name) !== -1) return null;
+      return caches.delete(name);
+    }));
+  } catch (e) {}
+}
+
+async function buildShell(text, id, etag, contentType) {
+  const name = VERSION + '-shell-' + id;
+  const cache = await caches.open(name);
+  await cache.put(INDEX_URL, new Response(text, {
+    headers: { 'Content-Type': contentType || 'text/html; charset=utf-8' }
   }));
+  let failed = false;
+  await Promise.all(CRITICAL_FILES.map(function (file) {
+    return cache.add(new Request(new URL(file, SCOPE_URL).href, { cache: 'reload' })).catch(function () {
+      failed = true;
+    });
+  }));
+  if (failed) {
+    await caches.delete(name);
+    throw new Error('shell-incomplete');
+  }
   await Promise.all(OPTIONAL_FILES.map(function (file) {
-    return cache.add(new Request(file, { cache: 'reload' })).catch(function () {});
+    return cache.add(new Request(new URL(file, SCOPE_URL).href, { cache: 'reload' })).catch(function () {});
   }));
+  await writeMeta({ shell: name, build: id, etag: etag || '', version: VERSION, stale: false });
+  await cleanupCaches([name, META_CACHE, RUNTIME_CACHE, VENDOR_CACHE, MEDIA_CACHE]);
+  return name;
+}
+
+async function installShell() {
+  const response = await fetch(new Request(INDEX_URL, { cache: 'reload' }));
+  if (!response || !response.ok) throw new Error('shell-index-unavailable');
+  const etag = response.headers.get('etag') || '';
+  const contentType = response.headers.get('content-type') || 'text/html; charset=utf-8';
+  const text = await response.text();
+  await buildShell(text, buildId(etag, text), etag, contentType);
+}
+
+async function syncShell(response, etag) {
+  try {
+    const text = await response.text();
+    const id = buildId(etag, text);
+    const state = await readMeta();
+    if (state && state.build === id && !state.stale) return;
+    await buildShell(text, id, etag, response.headers.get('content-type'));
+  } catch (e) {}
+}
+
+function withTimeout(promise, ms) {
+  let timer = null;
+  const timeout = new Promise(function (resolve, reject) {
+    timer = setTimeout(function () { reject(new Error('navigation-timeout')); }, ms);
+  });
+  return Promise.race([promise, timeout]).finally(function () {
+    if (timer) clearTimeout(timer);
+  });
+}
+
+function offlineResponse() {
+  const html = '<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nikita AI Hub — Offline</title><style>:root{color-scheme:light dark;--bg:#f8fafc;--fg:#0f172a;--muted:#475569;--accent:#2563eb}@media(prefers-color-scheme:dark){:root{--bg:#0a0a0f;--fg:#eaeaea;--muted:#9a9ab0;--accent:#60a5fa}}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center;padding:24px;box-sizing:border-box}h1{margin:0 0 10px;font-size:1.35rem}p{margin:0 0 6px;color:var(--muted);line-height:1.5;max-width:420px}button{margin-top:18px;padding:10px 20px;border-radius:10px;border:1px solid var(--accent);background:transparent;color:var(--accent);font:inherit;font-weight:600;cursor:pointer}</style></head><body><div><h1>Нет подключения / You are offline</h1><p>Nikita AI Hub недоступен без сети. Подключитесь к интернету и повторите попытку.</p><p>Nikita AI Hub needs a connection. Reconnect and try again.</p><button type="button" onclick="location.reload()">Повторить / Retry</button></div></body></html>';
+  return new Response(html, {
+    status: 503,
+    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }
+  });
 }
 
 async function navigation(request, event) {
-  const cache = await caches.open(SHELL_CACHE);
-  const network = fetch(request).then(function (response) {
-    if (response && response.ok && response.type !== 'opaque') {
-      cache.put('./index.html', response.clone()).catch(function () {});
+  const url = new URL(request.url);
+  const isIndex = url.pathname === SCOPE_URL.pathname || url.pathname === INDEX_PATH;
+  const state = await readMeta();
+  const shell = state && state.shell ? await caches.open(state.shell) : null;
+  const preload = event.preloadResponse ? event.preloadResponse.catch(function () { return null; }) : Promise.resolve(null);
+
+  const network = (async function () {
+    const preloaded = await preload;
+    const response = preloaded || await fetch(request);
+    if (response && response.ok && response.type !== 'opaque' && isIndex) {
+      const etag = response.headers.get('etag') || '';
+      const current = await readMeta();
+      if (current && etag && current.etag && current.etag !== etag) {
+        await writeMeta(Object.assign({}, current, { stale: true }));
+      }
+      extend(event, syncShell(response.clone(), etag));
     }
     return response;
-  });
-  event.waitUntil(network.catch(function () {}));
+  })().catch(function () { return null; });
+
+  extend(event, network);
+
   try {
-    const response = await Promise.race([network, timer(NAV_TIMEOUT)]);
+    const response = await withTimeout(network, NAV_TIMEOUT);
     if (response && response.ok) return response;
     throw new Error('bad-navigation');
   } catch (e) {
-    const cached = (await cache.match('./index.html')) || (await cache.match('./'));
-    if (cached) return cached;
-    const fallback = await cache.match('./404.html');
-    if (fallback) return fallback;
-    return new Response('<!DOCTYPE html><meta charset="utf-8"><title>Offline</title><body style="margin:0;display:grid;place-items:center;height:100vh;background:#0a0a0f;color:#eaeaea;font-family:system-ui,sans-serif;text-align:center"><div><h1 style="margin:0 0 8px">Offline</h1><p style="margin:0;color:#9a9ab0">Nikita AI Hub недоступен без сети.<br>Connect to the internet and reload.</p></div>', {
-      status: 503,
-      headers: { 'Content-Type': 'text/html; charset=utf-8' }
-    });
+    if (isIndex && shell) {
+      const cached = await shell.match(INDEX_URL);
+      if (cached) return cached;
+    }
+    const runtime = await caches.open(RUNTIME_CACHE);
+    const exact = await runtime.match(request);
+    if (exact) return exact;
+    if (shell) {
+      const notFound = await shell.match(NOT_FOUND_URL);
+      if (notFound) return notFound;
+    }
+    return offlineResponse();
   }
 }
 
-async function staleWhileRevalidate(request, cacheName, limit, event) {
-  const cache = await caches.open(cacheName);
+async function networkFirst(request, event) {
+  try {
+    const response = await fetch(request);
+    if (response && response.ok && response.type !== 'opaque') {
+      const cache = await caches.open(RUNTIME_CACHE);
+      extend(event, cache.put(request, response.clone()).then(function () {
+        return trim(RUNTIME_CACHE, RUNTIME_LIMIT);
+      }));
+    }
+    return response;
+  } catch (e) {
+    const state = await readMeta();
+    if (state && state.shell) {
+      const shell = await caches.open(state.shell);
+      const hit = await shell.match(request);
+      if (hit) return hit;
+    }
+    const runtime = await caches.open(RUNTIME_CACHE);
+    const cached = await runtime.match(request);
+    return cached || Response.error();
+  }
+}
+
+async function staleWhileRevalidate(request, event) {
+  const cache = await caches.open(RUNTIME_CACHE);
   const cached = await cache.match(request);
   const network = fetch(request).then(function (response) {
-    if (response && (response.ok || response.type === 'opaque')) {
-      cache.put(request, response.clone()).then(function () { return trim(cacheName, limit); }).catch(function () {});
+    if (response && response.ok && response.type !== 'opaque') {
+      extend(event, cache.put(request, response.clone()).then(function () {
+        return trim(RUNTIME_CACHE, RUNTIME_LIMIT);
+      }));
     }
     return response;
   }).catch(function () { return null; });
-  event.waitUntil(network.then(function () {}).catch(function () {}));
+  extend(event, network);
   if (cached) return cached;
   const response = await network;
   return response || Response.error();
 }
 
-async function cacheFirst(request, cacheName, limit, event) {
+async function shellFirst(request, event) {
+  const state = await readMeta();
+  if (state && state.stale) return networkFirst(request, event);
+  if (state && state.shell) {
+    const shell = await caches.open(state.shell);
+    const hit = await shell.match(request);
+    if (hit) return hit;
+  }
+  return staleWhileRevalidate(request, event);
+}
+
+async function crossOriginCached(request, event, cacheName, limit) {
   const cache = await caches.open(cacheName);
   const cached = await cache.match(request);
   if (cached) return cached;
-  const network = fetch(request).then(function (response) {
-    if (response && (response.ok || response.type === 'opaque')) {
-      cache.put(request, response.clone()).then(function () { return trim(cacheName, limit); }).catch(function () {});
+  try {
+    const response = await fetch(new Request(request.url, { mode: 'cors', credentials: 'omit' }));
+    if (response && response.ok && response.type !== 'opaque') {
+      extend(event, cache.put(request, response.clone()).then(function () {
+        return trim(cacheName, limit);
+      }));
+      return response;
     }
-    return response;
-  }).catch(function () { return null; });
-  event.waitUntil(network.then(function () {}).catch(function () {}));
-  const response = await network;
-  return response || Response.error();
+  } catch (e) {}
+  try {
+    return await fetch(request);
+  } catch (e) {
+    return Response.error();
+  }
 }
 
 self.addEventListener('install', function (event) {
-  event.waitUntil(precache().catch(function () {}));
+  event.waitUntil(installShell());
 });
 
 self.addEventListener('activate', function (event) {
   event.waitUntil((async function () {
-    const names = await caches.keys();
-    await Promise.all(names.map(function (name) {
-      if (name.indexOf(VERSION) !== 0) return caches.delete(name);
-    }));
+    const state = await readMeta();
+    const keep = [META_CACHE, RUNTIME_CACHE, VENDOR_CACHE, MEDIA_CACHE];
+    if (state && state.shell) keep.push(state.shell);
+    await cleanupCaches(keep);
+    if (self.registration && self.registration.navigationPreload) {
+      try { await self.registration.navigationPreload.enable(); } catch (e) {}
+    }
     await self.clients.claim();
   })());
 });
@@ -136,42 +305,62 @@ self.addEventListener('activate', function (event) {
 self.addEventListener('fetch', function (event) {
   const request = event.request;
   if (request.method !== 'GET') return;
+  if (request.cache === 'only-if-cached' && request.mode !== 'same-origin') return;
   if (request.headers.has('range')) return;
   let url = null;
   try { url = new URL(request.url); } catch (e) { return; }
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
   if (API_HOSTS.indexOf(url.hostname) !== -1) return;
-  if (request.mode === 'navigate' || request.destination === 'document') {
+
+  if (request.mode === 'navigate') {
     event.respondWith(navigation(request, event));
     return;
   }
+  if (request.destination === 'document') return;
+
+  if (MEDIA_HOSTS.indexOf(url.hostname) !== -1) {
+    event.respondWith(crossOriginCached(request, event, MEDIA_CACHE, MEDIA_LIMIT));
+    return;
+  }
   if (url.origin === self.location.origin) {
-    event.respondWith(staleWhileRevalidate(request, RUNTIME_CACHE, RUNTIME_LIMIT, event));
+    event.respondWith(shellFirst(request, event));
     return;
   }
   if (VENDOR_HOSTS.indexOf(url.hostname) !== -1) {
-    event.respondWith(cacheFirst(request, VENDOR_CACHE, VENDOR_LIMIT, event));
+    event.respondWith(crossOriginCached(request, event, VENDOR_CACHE, VENDOR_LIMIT));
   }
 });
 
 self.addEventListener('message', function (event) {
   const data = event.data || {};
   const port = event.ports && event.ports[0] ? event.ports[0] : null;
+
   if (data.type === 'SKIP_WAITING') {
     self.skipWaiting();
-    if (port) port.postMessage({ ok: true });
-    return;
-  }
-  if (data.type === 'GET_VERSION') {
     if (port) port.postMessage({ ok: true, version: VERSION });
     return;
   }
+
+  if (data.type === 'GET_VERSION') {
+    event.waitUntil((async function () {
+      const state = await readMeta();
+      if (port) port.postMessage({ ok: true, version: VERSION, build: state ? state.build : '' });
+    })());
+    return;
+  }
+
   if (data.type === 'CLEAR_CACHES') {
     event.waitUntil((async function () {
-      const names = await caches.keys();
-      await Promise.all(names.map(function (name) { return caches.delete(name); }));
-      await precache().catch(function () {});
+      try {
+        const names = await caches.keys();
+        await Promise.all(names.map(function (name) {
+          if (name.indexOf(APP_PREFIX) !== 0) return null;
+          return caches.delete(name);
+        }));
+      } catch (e) {}
+      metaPromise = null;
       if (port) port.postMessage({ ok: true, version: VERSION });
+      await installShell().catch(function () {});
     })());
   }
 });

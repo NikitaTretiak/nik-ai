@@ -1,164 +1,81 @@
-const modelsCatalog = [
+const MODEL_KEY = 'nikitaai_model';
+const MODEL_CATEGORIES = ['all', 'flagship', 'reasoning', 'fast', 'code', 'community'];
+const MODEL_SEARCH_DEBOUNCE = 120;
+const MODEL_CHECK_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+const MODEL_CLEAR_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+
+const MODEL_CURATED = [
   {
-    id: 'deepseek',
-    name: 'DeepSeek V4 Flash',
+    match: ['deepseek/deepseek-v4.1-flash', 'deepseek'],
+    name: 'DeepSeek V4.1 Flash',
     icon: '⚡',
     provider: 'DeepSeek',
     category: ['reasoning', 'fast', 'flagship'],
-    desc_ru: 'Флагманская сверхбыстрая модель с мощным блоком рассуждений и контекстом 1M.',
-    desc_en: 'Flagship lightning-fast model with deep reasoning and 1M context.',
-    context: '1M tokens',
-    tags: ['Reasoning', 'Vision', 'Tools']
+    desc_ru: 'Сверхбыстрая модель с блоком рассуждений для сложных задач и длинного контекста.',
+    desc_en: 'Lightning-fast model with a reasoning block for complex tasks and long context.',
+    tags: ['Reasoning', 'Fast']
   },
   {
-    id: 'gpt-5.6-sol',
-    name: 'GPT-5.6 Sol',
+    match: ['openai/gpt-5.4', 'openai', 'gpt-5.6-sol'],
+    name: 'GPT-5.4',
     icon: '☀️',
     provider: 'OpenAI',
     category: ['flagship', 'reasoning'],
-    desc_ru: 'Новейший интеллект OpenAI максимальной точности для сложной логики и аналитики.',
-    desc_en: 'Latest frontier OpenAI intelligence for intricate reasoning and analysis.',
-    context: '1.05M tokens',
-    tags: ['Reasoning', 'Vision', 'Tools']
+    desc_ru: 'Флагманский интеллект OpenAI для сложной логики, аналитики и точных ответов.',
+    desc_en: 'OpenAI frontier intelligence for intricate reasoning, analysis and precise answers.',
+    tags: ['Reasoning', 'Flagship']
   },
   {
-    id: 'claude-sonnet-5',
-    name: 'Claude Sonnet 5',
-    icon: '🎭',
-    provider: 'Anthropic',
-    category: ['flagship', 'code'],
-    desc_ru: 'Лидер в программировании, анализе огромных документов и безупречном стиле.',
-    desc_en: 'Leader in coding, large document analysis, and natural writing.',
-    context: '1M tokens',
-    tags: ['Coding', 'Vision', 'Tools']
-  },
-  {
-    id: 'nemotron-3.5-lightning',
-    name: 'Nemotron Lightning',
-    icon: '🚀',
-    provider: 'NVIDIA',
-    category: ['fast', 'reasoning'],
-    desc_ru: 'Сверхскоростная нейросеть от NVIDIA для мгновенных ответов и вычислений.',
-    desc_en: 'Ultra-fast NVIDIA model for instant responses and compute tasks.',
-    context: '262K tokens',
-    tags: ['Fast', 'Reasoning', 'Tools']
-  },
-  {
-    id: 'qwen3.8-max',
-    name: 'Qwen 3.8 Max',
-    icon: '🌌',
-    provider: 'Qwen',
-    category: ['flagship', 'reasoning'],
-    desc_ru: 'Флагман Qwen с мультимодальностью (текст, фото, видео) и гигантским контекстом.',
-    desc_en: 'Qwen multimodal flagship (text, image, video) with 1M context.',
-    context: '1M tokens',
-    tags: ['Multimodal', 'Reasoning', 'Tools']
-  },
-  {
-    id: 'openai',
-    name: 'GPT-4o Mini',
+    match: ['openai/gpt-5.4-nano', 'openai-fast'],
+    name: 'GPT-5.4 Nano',
     icon: '🤖',
     provider: 'OpenAI',
     category: ['fast'],
-    desc_ru: 'Компактная, экономичная и стабильная модель для повседневных диалогов.',
-    desc_en: 'Compact, cost-efficient, and reliable model for daily conversations.',
-    context: '400K tokens',
-    tags: ['Fast', 'Vision', 'Tools']
+    desc_ru: 'Компактная и экономичная модель для повседневных диалогов и коротких запросов.',
+    desc_en: 'Compact, cost-efficient model for everyday chat and short prompts.',
+    tags: ['Fast']
   },
   {
-    id: 'qwen-coder',
-    name: 'Qwen Coder 2.5',
-    icon: '💻',
-    provider: 'Qwen',
+    match: ['anthropic/claude-sonnet-4.6', 'claude-sonnet-5', 'claude'],
+    name: 'Claude Sonnet 4.6',
+    icon: '🎭',
+    provider: 'Anthropic',
+    category: ['flagship', 'code'],
+    desc_ru: 'Сильна в программировании, анализе больших документов и естественном стиле письма.',
+    desc_en: 'Strong at coding, large-document analysis and natural writing style.',
+    tags: ['Coding', 'Writing']
+  },
+  {
+    match: ['openai/gpt-oss-20b', 'gpt-oss'],
+    name: 'GPT-OSS 20B',
+    icon: '🔓',
+    provider: 'OpenAI',
     category: ['code', 'fast'],
-    desc_ru: 'Специализированная языковая модель для написания и рефакторинга кода.',
-    desc_en: 'Specialized model trained for coding, debugging, and refactoring.',
-    context: '262K tokens',
-    tags: ['Coding', 'Tools']
+    desc_ru: 'Открытая модель для лёгких задач, скриптов и рассуждений.',
+    desc_en: 'Open model for lightweight tasks, scripts and reasoning.',
+    tags: ['Open Source', 'Reasoning']
   },
   {
-    id: 'grok-4.6',
-    name: 'Grok 4.6',
-    icon: '⚡',
-    provider: 'xAI',
-    category: ['flagship', 'reasoning'],
-    desc_ru: 'Мощная модель xAI с глубоким поиском фактов и остроумным стилем.',
-    desc_en: 'Frontier xAI model with deep factual retrieval and smart reasoning.',
-    context: '500K tokens',
-    tags: ['Reasoning', 'Vision', 'Tools']
-  },
-  {
-    id: 'perplexity-reasoning',
-    name: 'Perplexity Reasoning',
-    icon: '🔍',
-    provider: 'Perplexity',
-    category: ['reasoning'],
-    desc_ru: 'Поиск актуальной информации в реальном времени с логическим обоснованием.',
-    desc_en: 'Live web search with step-by-step reasoning and citations.',
-    context: '128K tokens',
-    tags: ['Web Search', 'Reasoning']
-  },
-  {
-    id: 'gemini-3-flash',
-    name: 'Gemini 3 Flash',
-    icon: '✨',
-    provider: 'Google',
-    category: ['fast', 'flagship'],
-    desc_ru: 'Быстрая мультимодальная модель Google с веб-поиском и контекстом 1M.',
-    desc_en: 'Fast Google multimodal model with live web search and 1M context.',
-    context: '1M tokens',
-    tags: ['Web Search', 'Multimodal', 'Tools']
-  },
-  {
-    id: 'sharktide/inferenceport-ai-lightning-text-v2-expanded-knowledge',
+    match: ['community/sharktide/inferenceport-ai-lightning-text-v2-expanded-knowledge', 'sharktide/inferenceport-ai-lightning-text-v2-expanded-knowledge'],
     name: 'InferencePort Lightning V2',
     icon: '🦈',
     provider: 'Sharktide',
     category: ['community', 'reasoning'],
-    desc_ru: 'Эксклюзивная модель InferencePort AI с расширенной базой знаний.',
-    desc_en: 'Exclusive InferencePort AI agent with expanded knowledge base.',
-    context: 'Adaptive',
+    desc_ru: 'Сообщественная модель InferencePort AI с расширенной базой знаний.',
+    desc_en: 'InferencePort AI community agent with an expanded knowledge base.',
     tags: ['Sharktide', 'Reasoning', 'Agent']
   },
   {
-    id: 'sharktide/inferenceport-ai-codestral-2508',
+    match: ['community/sharktide/inferenceport-ai-codestral-2508', 'sharktide/inferenceport-ai-codestral-2508'],
     name: 'InferencePort Codestral',
     icon: '🦈',
     provider: 'Sharktide',
     category: ['community', 'code'],
-    desc_ru: 'Оптимизированная студия кодинга от InferencePort AI.',
-    desc_en: 'Optimized coding intelligence by InferencePort AI.',
-    context: 'Adaptive',
+    desc_ru: 'Оптимизированный сообщественный интеллект для кодинга от InferencePort AI.',
+    desc_en: 'Optimized community coding intelligence by InferencePort AI.',
     tags: ['Sharktide', 'Coding']
-  },
-  {
-    id: 'openai-fast',
-    name: 'OpenAI Fast',
-    icon: '⚡',
-    provider: 'OpenAI',
-    category: ['fast'],
-    desc_ru: 'Ультралегкая модель OpenAI для быстрого ответа на короткие промпты.',
-    desc_en: 'Ultra-lightweight OpenAI model for rapid response generation.',
-    context: '400K tokens',
-    tags: ['Fast', 'Tools']
-  },
-  {
-    id: 'gpt-oss',
-    name: 'GPT-OSS',
-    icon: '🔓',
-    provider: 'OpenAI',
-    category: ['code', 'fast'],
-    desc_ru: 'Открытая архитектура OpenAI для легковесных задач и скриптов.',
-    desc_en: 'Open architecture model for lightweight scripts and reasoning.',
-    context: '131K tokens',
-    tags: ['Open Source', 'Reasoning']
   }
 ];
-
-const MODEL_KEY = 'nikitaai_model';
-const MODEL_CATEGORIES = ['all', 'flagship', 'reasoning', 'fast', 'code', 'community'];
-const MODEL_CHECK_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
-const MODEL_CLEAR_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>';
 
 const MODEL_LEX = {
   ru: {
@@ -171,7 +88,15 @@ const MODEL_LEX = {
     search_label: 'Поиск по каталогу моделей',
     grid_label: 'Список моделей',
     tokens_word: 'токенов',
-    adaptive: 'Адаптивный'
+    adaptive: 'Адаптивный',
+    loading: 'Загружаем актуальный каталог моделей…',
+    load_error: 'Не удалось загрузить живой каталог — показан резервный список',
+    retry: 'Повторить',
+    paid: 'Платная',
+    no_stream: 'Без стрима',
+    health_degraded: 'Нестабильна',
+    health_down: 'Недоступна',
+    toast_model_updated: 'Выбрана модель: '
   },
   en: {
     nothing_found: 'No models found',
@@ -183,13 +108,41 @@ const MODEL_LEX = {
     search_label: 'Search the model catalog',
     grid_label: 'Model list',
     tokens_word: 'tokens',
-    adaptive: 'Adaptive'
+    adaptive: 'Adaptive',
+    loading: 'Loading the live model catalog…',
+    load_error: 'Could not load the live catalog — showing the fallback list',
+    retry: 'Retry',
+    paid: 'Paid',
+    no_stream: 'No streaming',
+    health_degraded: 'Degraded',
+    health_down: 'Unavailable',
+    toast_model_updated: 'Selected model: '
   }
 };
 
+const modelsCatalog = MODEL_CURATED.map(function (entry) {
+  return {
+    id: entry.match[0],
+    aliases: entry.match.slice(1),
+    name: entry.name,
+    icon: entry.icon,
+    provider: entry.provider,
+    category: entry.category.slice(),
+    desc_ru: entry.desc_ru,
+    desc_en: entry.desc_en,
+    tags: entry.tags.slice(),
+    contextLength: 0,
+    paidOnly: false,
+    supportsStreaming: true,
+    health: '',
+    curated: true,
+    live: false
+  };
+});
+
 let currentSelectedModel = (function () {
   const saved = storage.get(MODEL_KEY);
-  const found = modelsCatalog.find(function (m) { return m.id === saved; });
+  const found = findModelByAnyId(saved);
   return (found || modelsCatalog[0]).id;
 })();
 let currentActiveCategory = 'all';
@@ -198,6 +151,10 @@ let modelsChromeReady = false;
 let modelsReady = false;
 let modelClearBtn = null;
 let modelsCountEl = null;
+let modelsStatusEl = null;
+let modelsLiveState = 'idle';
+let modelsHydratePromise = null;
+let modelSearchTimer = null;
 
 function mtl(key) {
   const l = typeof currentLang !== 'undefined' && currentLang === 'en' ? 'en' : 'ru';
@@ -215,15 +172,158 @@ function mNorm(value) {
   return String(value == null ? '' : value).toLowerCase().replace(/ё/g, 'е');
 }
 
+function mPlural(key, n) {
+  return typeof tn === 'function' ? tn(key, n) : mtl(key);
+}
+
+function mNumber(n) {
+  return typeof formatNumber === 'function' ? formatNumber(n) : String(n);
+}
+
+function modelIdList(model) {
+  return [model.id].concat(model.aliases || []);
+}
+
+function findModelByAnyId(value) {
+  if (!value) return null;
+  const needle = String(value);
+  return modelsCatalog.find(function (m) { return modelIdList(m).indexOf(needle) !== -1; }) || null;
+}
+
 function resolveModel() {
-  const found = modelsCatalog.find(function (m) { return m.id === currentSelectedModel; });
-  return found || modelsCatalog[0];
+  return findModelByAnyId(currentSelectedModel) || modelsCatalog[0];
+}
+
+function curatedFor(id, aliases) {
+  const keys = [id].concat(aliases || []);
+  return MODEL_CURATED.find(function (entry) {
+    return entry.match.some(function (key) { return keys.indexOf(key) !== -1; });
+  }) || null;
+}
+
+function providerLabel(entry) {
+  if (entry.publisher) return String(entry.publisher);
+  const id = String(entry.id || '');
+  const parts = id.split('/');
+  if (parts.length > 1) {
+    const base = parts[0] === 'community' ? parts[1] : parts[0];
+    return base.charAt(0).toUpperCase() + base.slice(1);
+  }
+  return 'Pollinations';
+}
+
+function deriveCategories(entry, curated) {
+  const set = [];
+  function add(value) { if (value && set.indexOf(value) === -1) set.push(value); }
+  if (curated) curated.category.forEach(add);
+  if (entry.community) add('community');
+  const caps = entry.capabilities || [];
+  if (caps.indexOf('reasoning') !== -1) add('reasoning');
+  if (!set.length) add('fast');
+  return set;
+}
+
+function deriveTags(entry, curated) {
+  const set = [];
+  function add(value) { if (value && set.indexOf(value) === -1) set.push(value); }
+  if (curated) curated.tags.forEach(add);
+  const caps = entry.capabilities || [];
+  if (caps.indexOf('reasoning') !== -1) add('Reasoning');
+  if (caps.indexOf('tool_calling') !== -1) add('Tools');
+  if (caps.indexOf('web_search') !== -1) add('Web Search');
+  if (caps.indexOf('code_execution') !== -1) add('Code');
+  const modalities = entry.inputModalities || [];
+  if (modalities.indexOf('image') !== -1) add('Vision');
+  if (modalities.indexOf('audio') !== -1) add('Audio');
+  if (modalities.indexOf('video') !== -1) add('Video');
+  return set;
+}
+
+function buildLiveModel(entry) {
+  const curated = curatedFor(entry.id, entry.aliases);
+  const title = curated ? curated.name : (entry.title || entry.id);
+  return {
+    id: entry.id,
+    aliases: entry.aliases || [],
+    name: title,
+    icon: curated ? curated.icon : (entry.community ? '🦈' : '✨'),
+    provider: curated ? curated.provider : providerLabel(entry),
+    category: deriveCategories(entry, curated),
+    desc_ru: curated ? curated.desc_ru : (entry.description || title),
+    desc_en: curated ? curated.desc_en : (entry.description || title),
+    tags: deriveTags(entry, curated),
+    contextLength: Number(entry.contextLength) || 0,
+    paidOnly: !!entry.paidOnly,
+    supportsStreaming: entry.supportsStreaming !== false,
+    health: entry.health || '',
+    curated: !!curated,
+    live: true
+  };
+}
+
+function healthRank(model) {
+  if (model.health === 'down') return 3;
+  if (model.health === 'degraded') return 2;
+  if (model.paidOnly) return 1;
+  return 0;
+}
+
+function sortModels(list) {
+  return list.slice().sort(function (a, b) {
+    const rank = healthRank(a) - healthRank(b);
+    if (rank !== 0) return rank;
+    if (a.curated !== b.curated) return a.curated ? -1 : 1;
+    return String(a.name).localeCompare(String(b.name));
+  });
+}
+
+function applyLiveEntries(entries) {
+  const built = entries.map(buildLiveModel);
+  const seen = {};
+  const unique = built.filter(function (model) {
+    if (seen[model.id]) return false;
+    seen[model.id] = true;
+    return true;
+  });
+  const previous = currentSelectedModel;
+  modelsCatalog.splice.apply(modelsCatalog, [0, modelsCatalog.length].concat(sortModels(unique)));
+  const matched = findModelByAnyId(previous);
+  currentSelectedModel = (matched || modelsCatalog[0]).id;
+  if (storage.get(MODEL_KEY) !== currentSelectedModel) storage.set(MODEL_KEY, currentSelectedModel);
+}
+
+function hydrateModels(force) {
+  if (modelsHydratePromise) return modelsHydratePromise;
+  if (modelsLiveState === 'ready' && !force) return Promise.resolve();
+  const API = window.NikitaAPI;
+  if (!API || typeof API.listModelsDetailed !== 'function') {
+    modelsLiveState = 'error';
+    renderModelCards();
+    return Promise.resolve();
+  }
+  modelsLiveState = 'loading';
+  renderModelCards();
+  modelsHydratePromise = API.listModelsDetailed('text').then(function (entries) {
+    if (Array.isArray(entries) && entries.length) {
+      applyLiveEntries(entries);
+      modelsLiveState = 'ready';
+    } else {
+      modelsLiveState = 'error';
+    }
+  }).catch(function () {
+    modelsLiveState = 'error';
+  }).then(function () {
+    modelsHydratePromise = null;
+    updateHeaderModelButton();
+    renderModelCards();
+  });
+  return modelsHydratePromise;
 }
 
 function modelMatches(model, query) {
   if (!query) return true;
   const haystack = mNorm([
-    model.name, model.id, model.provider, model.context,
+    model.name, model.id, (model.aliases || []).join(' '), model.provider,
     model.desc_ru, model.desc_en, (model.tags || []).join(' ')
   ].join(' '));
   return haystack.indexOf(query) !== -1;
@@ -233,52 +333,72 @@ function highlight(text) {
   const source = String(text == null ? '' : text);
   const query = currentSearchQuery.trim();
   if (!query) return mEsc(source);
-  const safe = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  let parts = null;
-  try {
-    parts = source.split(new RegExp('(' + safe + ')', 'gi'));
-  } catch (e) {
-    return mEsc(source);
+  const normSource = mNorm(source);
+  const normQuery = mNorm(query);
+  if (!normQuery) return mEsc(source);
+  let out = '';
+  let index = 0;
+  let pos = normSource.indexOf(normQuery);
+  while (pos !== -1) {
+    out += mEsc(source.slice(index, pos)) + '<mark class="search-mark">' + mEsc(source.slice(pos, pos + normQuery.length)) + '</mark>';
+    index = pos + normQuery.length;
+    pos = normSource.indexOf(normQuery, index);
   }
-  return parts.map(function (part, index) {
-    if (!part) return '';
-    return index % 2 === 1 ? '<mark class="search-mark">' + mEsc(part) + '</mark>' : mEsc(part);
+  return out + mEsc(source.slice(index));
+}
+
+function trimNum(value) {
+  const rounded = Math.round(value * 10) / 10;
+  return String(rounded).replace(/\.0$/, '');
+}
+
+function formatContext(model) {
+  const n = Number(model.contextLength);
+  if (!isFinite(n) || n <= 0) return mtl('adaptive');
+  const word = mPlural('tokens', n);
+  if (n >= 1000000) return trimNum(n / 1000000) + 'M ' + word;
+  if (n >= 1000) return trimNum(n / 1000) + 'K ' + word;
+  return mNumber(n) + ' ' + word;
+}
+
+function statusChips(model) {
+  const chips = [];
+  if (model.paidOnly) chips.push({ text: mtl('paid'), color: 'var(--accent-blue)' });
+  if (model.health === 'degraded') chips.push({ text: mtl('health_degraded'), color: 'var(--error)' });
+  if (model.health === 'down') chips.push({ text: mtl('health_down'), color: 'var(--error)' });
+  if (!model.supportsStreaming) chips.push({ text: mtl('no_stream'), color: 'var(--text-muted)' });
+  return chips.map(function (chip) {
+    return '<span class="model-tag" style="color:' + chip.color + ';border-color:' + chip.color + '">' + mEsc(chip.text) + '</span>';
   }).join('');
 }
 
-function formatContext(value) {
-  const text = String(value || '');
-  if (typeof currentLang !== 'undefined' && currentLang === 'en') return text;
-  return text.replace('tokens', mtl('tokens_word')).replace('Adaptive', mtl('adaptive'));
-}
-
-function buildModelCard(model) {
+function buildModelCard(model, tabIndex) {
   const selected = model.id === currentSelectedModel;
   const desc = typeof currentLang !== 'undefined' && currentLang === 'en' ? model.desc_en : model.desc_ru;
   const card = document.createElement('div');
   card.className = 'model-card' + (selected ? ' selected' : '');
   card.dataset.id = model.id;
-  card.tabIndex = 0;
+  card.tabIndex = tabIndex;
   card.setAttribute('role', 'button');
   card.setAttribute('aria-pressed', selected ? 'true' : 'false');
   card.setAttribute('aria-label', model.name + ' — ' + model.provider + (selected ? ', ' + mtl('selected_label') : ''));
   const tags = (model.tags || []).map(function (tag) {
     return '<span class="model-tag">' + mEsc(tag) + '</span>';
-  }).join('');
+  }).join('') + statusChips(model);
   const check = selected ? '<span class="model-card-check" aria-hidden="true">' + MODEL_CHECK_ICON + '</span>' : '';
   card.innerHTML =
     '<div class="model-card-header">' +
     '<div class="model-card-title-wrap">' +
-    '<span class="model-card-icon">' + mEsc(model.icon) + '</span>' +
-    '<span class="model-card-name" title="' + mEsc(model.name) + '">' + highlight(model.name) + '</span>' +
+    '<span class="model-card-icon" aria-hidden="true">' + mEsc(model.icon) + '</span>' +
+    '<span class="model-card-name">' + highlight(model.name) + '</span>' +
     check +
     '</div>' +
     '<span class="model-card-badge">' + highlight(model.provider) + '</span>' +
     '</div>' +
-    '<div class="model-card-desc" title="' + mEsc(desc) + '">' + highlight(desc) + '</div>' +
+    '<div class="model-card-desc">' + highlight(desc) + '</div>' +
     '<div class="model-card-footer">' +
     '<div class="model-card-tags">' + tags + '</div>' +
-    '<span>' + mEsc(formatContext(model.context)) + '</span>' +
+    '<span>' + mEsc(formatContext(model)) + '</span>' +
     '</div>';
   card.addEventListener('click', function () { selectModel(model.id); });
   card.addEventListener('keydown', function (e) {
@@ -287,7 +407,16 @@ function buildModelCard(model) {
       selectModel(model.id);
     }
   });
+  card.addEventListener('focus', function () { setRovingFocus(card); });
   return card;
+}
+
+function setRovingFocus(card) {
+  const grid = document.getElementById('models-grid');
+  if (!grid) return;
+  grid.querySelectorAll('.model-card').forEach(function (node) {
+    node.tabIndex = node === card ? 0 : -1;
+  });
 }
 
 function buildModelsEmpty() {
@@ -323,6 +452,26 @@ function buildModelsEmpty() {
   return wrap;
 }
 
+function buildModelsLoading() {
+  const wrap = document.createElement('div');
+  Object.assign(wrap.style, {
+    gridColumn: '1 / -1',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '10px',
+    padding: '30px 20px',
+    color: 'var(--text-secondary)',
+    fontSize: '0.82rem'
+  });
+  const spinner = document.createElement('div');
+  spinner.className = 'studio-spinner';
+  const label = document.createElement('span');
+  label.textContent = mtl('loading');
+  wrap.append(spinner, label);
+  return wrap;
+}
+
 function syncCategoryPills(searchMatches) {
   document.querySelectorAll('#model-categories .category-pill').forEach(function (pill) {
     const category = pill.getAttribute('data-category');
@@ -337,31 +486,92 @@ function syncCategoryPills(searchMatches) {
     const label = pill.textContent.trim();
     const chip = document.createElement('span');
     chip.className = 'pill-count';
-    chip.textContent = String(count);
+    chip.textContent = mNumber(count);
     pill.appendChild(chip);
-    pill.setAttribute('aria-label', label + ': ' + count);
+    pill.setAttribute('aria-label', label + ': ' + mNumber(count));
   });
+}
+
+function syncModelsStatus() {
+  if (!modelsStatusEl) return;
+  modelsStatusEl.innerHTML = '';
+  if (modelsLiveState === 'loading') {
+    modelsStatusEl.style.display = 'flex';
+    const text = document.createElement('span');
+    text.textContent = mtl('loading');
+    modelsStatusEl.appendChild(text);
+    return;
+  }
+  if (modelsLiveState === 'error') {
+    modelsStatusEl.style.display = 'flex';
+    const text = document.createElement('span');
+    text.style.color = 'var(--error)';
+    text.textContent = mtl('load_error');
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'copy-btn';
+    retry.textContent = mtl('retry');
+    retry.addEventListener('click', function () { hydrateModels(true); });
+    modelsStatusEl.append(text, retry);
+    return;
+  }
+  modelsStatusEl.style.display = 'none';
 }
 
 function renderModelCards() {
   const grid = document.getElementById('models-grid');
   if (!grid) return;
+  const active = document.activeElement;
+  const activeCard = active && active.closest ? active.closest('.model-card') : null;
+  const activeId = activeCard && grid.contains(activeCard) ? activeCard.dataset.id : null;
+
   grid.innerHTML = '';
   const query = mNorm(currentSearchQuery.trim());
   const searchMatches = modelsCatalog.filter(function (m) { return modelMatches(m, query); });
-  const filtered = searchMatches.filter(function (m) {
+  const filtered = sortModels(searchMatches.filter(function (m) {
     return currentActiveCategory === 'all' || (m.category && m.category.indexOf(currentActiveCategory) !== -1);
-  });
+  }));
 
-  if (!filtered.length) grid.appendChild(buildModelsEmpty());
-  else filtered.forEach(function (m) { grid.appendChild(buildModelCard(m)); });
+  if (!filtered.length && modelsLiveState === 'loading' && !modelsCatalog.length) {
+    grid.appendChild(buildModelsLoading());
+  } else if (!filtered.length) {
+    grid.appendChild(buildModelsEmpty());
+  } else {
+    const selectedVisible = filtered.some(function (m) { return m.id === currentSelectedModel; });
+    filtered.forEach(function (m, index) {
+      const tabbable = selectedVisible ? m.id === currentSelectedModel : index === 0;
+      grid.appendChild(buildModelCard(m, tabbable ? 0 : -1));
+    });
+  }
 
   syncCategoryPills(searchMatches);
+  syncModelsStatus();
   if (modelClearBtn) modelClearBtn.style.display = currentSearchQuery ? 'inline-flex' : 'none';
-  if (modelsCountEl) modelsCountEl.textContent = filtered.length + ' / ' + modelsCatalog.length + ' ' + mtl('models_word');
+  if (modelsCountEl) {
+    modelsCountEl.textContent = mNumber(filtered.length) + ' / ' + mNumber(modelsCatalog.length) + ' ' + mPlural('models_word', modelsCatalog.length);
+  }
   const input = document.getElementById('model-search-input');
   if (input) input.setAttribute('aria-label', mtl('search_label'));
   grid.setAttribute('aria-label', mtl('grid_label'));
+
+  if (activeId) {
+    const restored = grid.querySelector('.model-card[data-id="' + CSS.escape(activeId) + '"]');
+    if (restored) {
+      setRovingFocus(restored);
+      restored.focus();
+    }
+  }
+}
+
+function gridColumns(cards) {
+  if (!cards.length) return 1;
+  const top = cards[0].offsetTop;
+  let columns = 0;
+  for (let i = 0; i < cards.length; i++) {
+    if (cards[i].offsetTop === top) columns++;
+    else break;
+  }
+  return Math.max(1, columns);
 }
 
 function openModelPicker() {
@@ -369,6 +579,7 @@ function openModelPicker() {
   if (!modal) return;
   renderModelCards();
   modal.style.display = 'flex';
+  hydrateModels(false);
   const input = document.getElementById('model-search-input');
   if (input) {
     input.value = currentSearchQuery;
@@ -395,7 +606,12 @@ function selectModelCategory(category) {
 function filterModels() {
   const input = document.getElementById('model-search-input');
   currentSearchQuery = input ? input.value : '';
-  renderModelCards();
+  if (modelClearBtn) modelClearBtn.style.display = currentSearchQuery ? 'inline-flex' : 'none';
+  if (modelSearchTimer) clearTimeout(modelSearchTimer);
+  modelSearchTimer = setTimeout(function () {
+    modelSearchTimer = null;
+    renderModelCards();
+  }, MODEL_SEARCH_DEBOUNCE);
 }
 
 function clearModelSearch() {
@@ -405,6 +621,7 @@ function clearModelSearch() {
     input.focus();
   }
   currentSearchQuery = '';
+  if (modelSearchTimer) { clearTimeout(modelSearchTimer); modelSearchTimer = null; }
   renderModelCards();
 }
 
@@ -413,21 +630,23 @@ function resetModelFilters() {
   if (input) input.value = '';
   currentSearchQuery = '';
   currentActiveCategory = 'all';
+  if (modelSearchTimer) { clearTimeout(modelSearchTimer); modelSearchTimer = null; }
   renderModelCards();
 }
 
 function selectModel(modelId) {
-  const model = modelsCatalog.find(function (m) { return m.id === modelId; });
+  const model = findModelByAnyId(modelId);
   if (!model) return;
   currentSelectedModel = model.id;
-  storage.set(MODEL_KEY, model.id);
+  if (storage.get(MODEL_KEY) !== model.id) storage.set(MODEL_KEY, model.id);
   updateHeaderModelButton();
   closeModelPicker();
-  if (typeof showToast === 'function') showToast(t('toast_model_updated') + model.name);
+  if (typeof showToast === 'function') showToast(mtl('toast_model_updated') + model.name);
 }
 
 function updateHeaderModelButton() {
   const model = resolveModel();
+  if (!model) return;
   const iconSpan = document.getElementById('header-model-icon');
   const nameSpan = document.getElementById('header-model-name');
   const btn = document.getElementById('model-picker-btn');
@@ -473,6 +692,7 @@ function buildModelsChrome() {
         const first = grid ? grid.querySelector('.model-card') : null;
         if (first) {
           e.preventDefault();
+          setRovingFocus(first);
           first.focus();
         }
       }
@@ -489,17 +709,37 @@ function buildModelsChrome() {
       const index = cards.indexOf(document.activeElement);
       if (index < 0 || !cards.length) return;
       e.preventDefault();
+      const columns = gridColumns(cards);
       let next = index;
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = Math.min(index + 1, cards.length - 1);
-      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = Math.max(index - 1, 0);
+      if (e.key === 'ArrowRight') next = Math.min(index + 1, cards.length - 1);
+      else if (e.key === 'ArrowLeft') next = Math.max(index - 1, 0);
+      else if (e.key === 'ArrowDown') next = Math.min(index + columns, cards.length - 1);
+      else if (e.key === 'ArrowUp') next = Math.max(index - columns, 0);
       else if (e.key === 'Home') next = 0;
       else if (e.key === 'End') next = cards.length - 1;
+      setRovingFocus(cards[next]);
       cards[next].focus();
     });
+
+    modelsStatusEl = document.createElement('div');
+    modelsStatusEl.className = 'models-status';
+    modelsStatusEl.setAttribute('aria-live', 'polite');
+    Object.assign(modelsStatusEl.style, {
+      display: 'none',
+      alignItems: 'center',
+      gap: '8px',
+      flexWrap: 'wrap',
+      fontSize: '0.74rem',
+      color: 'var(--text-secondary)',
+      marginBottom: '6px'
+    });
+
     modelsCountEl = document.createElement('div');
     modelsCountEl.className = 'models-count';
     modelsCountEl.setAttribute('aria-live', 'polite');
     Object.assign(modelsCountEl.style, { fontSize: '0.72rem', color: 'var(--text-muted)' });
+
+    grid.parentNode.insertBefore(modelsStatusEl, grid);
     grid.parentNode.insertBefore(modelsCountEl, grid);
   }
 }
@@ -507,20 +747,26 @@ function buildModelsChrome() {
 function initModels() {
   if (modelsReady) return;
   modelsReady = true;
-  storage.set(MODEL_KEY, currentSelectedModel);
+  if (storage.get(MODEL_KEY) !== currentSelectedModel) storage.set(MODEL_KEY, currentSelectedModel);
   buildModelsChrome();
   updateHeaderModelButton();
   renderModelCards();
+  hydrateModels(false);
 }
 
 window.addEventListener('storage', function (e) {
-  if (e.key !== MODEL_KEY || !e.newValue) return;
-  const found = modelsCatalog.find(function (m) { return m.id === e.newValue; });
-  if (!found || found.id === currentSelectedModel) return;
-  currentSelectedModel = found.id;
+  if (e.key !== MODEL_KEY) return;
+  const found = findModelByAnyId(e.newValue);
+  const next = (found || modelsCatalog[0]).id;
+  if (next === currentSelectedModel) return;
+  currentSelectedModel = next;
   updateHeaderModelButton();
-  renderModelCards();
+  const modal = document.getElementById('model-picker-modal');
+  if (modal && modal.style.display === 'flex') renderModelCards();
 });
+
+window.addEventListener('nikita:authorized', function () { hydrateModels(true); });
+window.addEventListener('nikita:unauthorized', function () { hydrateModels(true); });
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initModels, { once: true });
 else initModels();

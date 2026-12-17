@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0a0a0f">
@@ -16,7 +18,7 @@
 :root{
 --bg:#0a0a0f;--bg2:#111118;--card:#181820;--hover:#20202a;--line:#2a2a3a;
 --text:#eaeaea;--dim:#9a9ab0;--muted:#8b8ba8;
---a1:#4f8cff;--a2:#a855f7;--bad:#f87171;
+--a1:#4f8cff;--a2:#a855f7;--bad:#f87171;--ok:#34d399;
 --grad:linear-gradient(135deg,var(--a1),var(--a2));
 --ring:rgba(79,140,255,.3);
 --shadow:0 10px 34px rgba(0,0,0,.55);--shadow-sm:0 3px 14px rgba(0,0,0,.4);
@@ -33,7 +35,7 @@ button,input,select{font:inherit;color:inherit}
 header{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px clamp(12px,3vw,24px);padding-top:max(11px,env(safe-area-inset-top,11px));background:rgba(17,17,24,.9);border-bottom:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .brand{display:flex;align-items:center;gap:8px;min-width:0}
 .mark{width:30px;height:30px;flex-shrink:0;display:block}
-.brand b{font-size:1rem;font-weight:800;letter-spacing:-.02em;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap}
+.brand b{font-size:1rem;font-weight:800;letter-spacing:-.02em;color:var(--a1);background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap}
 .tag{font-size:.56rem;font-weight:800;letter-spacing:.1em;padding:2px 6px;border-radius:6px;border:1px solid var(--a1);color:var(--a1);background:var(--ring);white-space:nowrap}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:7px 13px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:.78rem;font-weight:600;cursor:pointer;transition:background-color .2s,border-color .2s,transform .2s,box-shadow .2s;white-space:nowrap}
 .btn:hover{background:var(--hover);border-color:var(--a1);transform:translateY(-1px);box-shadow:var(--shadow-sm)}
@@ -80,11 +82,14 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .view{padding:14px;display:grid;place-items:center;background:var(--card)}
 .view.checker{background-image:linear-gradient(45deg,var(--hover) 25%,transparent 25%),linear-gradient(-45deg,var(--hover) 25%,transparent 25%),linear-gradient(45deg,transparent 75%,var(--hover) 75%),linear-gradient(-45deg,transparent 75%,var(--hover) 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0}
 .view canvas{display:block;width:100%;height:auto;max-width:230px}
-#cog{max-width:100%}
+#cog,#cwide{max-width:100%}
+#cnarrow{max-width:210px}
 .squircle{border-radius:22.5%}
 .hint{padding:0 12px 10px;font-size:.68rem;color:var(--muted);text-align:center}
 .card-foot{padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);margin-top:auto}
 .card-foot code{font-family:var(--mono);font-size:.66rem;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sz{font-family:var(--mono);font-size:.64rem;color:var(--ok);white-space:nowrap;flex-shrink:0}
+.svg-row{display:flex;gap:8px;flex-wrap:wrap;padding:14px}
 .mock{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--bg2)}
 .mock .tile{width:60px;height:60px;flex-shrink:0;overflow:hidden}
 .mock .tile canvas{width:100%;height:100%;display:block}
@@ -112,7 +117,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 <main>
 <p class="note">
 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
-<span>Твоя иконка встроена в этот файл — интернет и соседние файлы не нужны. Скачанные PNG разложи: <code>icon-192.png</code>, <code>icon-512.png</code>, <code>apple-touch-icon.png</code> → в <code>assets/icons/</code>, а <code>og-image.png</code> → в <code>assets/</code>. Chrome может спросить разрешение на скачивание нескольких файлов — разреши. В прод этот файл не попадает.</span>
+<span>Иконка встроена в файл — интернет и соседние файлы не нужны. Разложи скачанное: <code>icon-192.png</code>, <code>icon-512.png</code>, <code>icon-maskable-512.png</code>, <code>apple-touch-icon.png</code>, <code>favicon.svg</code>, <code>icon-512.svg</code> → в <code>assets/icons/</code>; <code>og-image.png</code>, <code>screenshot-wide.png</code>, <code>screenshot-narrow.png</code> → в <code>assets/</code>. Зерно выключено по умолчанию: оно раздувает PNG в разы. Chrome спросит разрешение на скачивание нескольких файлов — разреши. В прод этот файл не попадает.</span>
 </p>
 
 <section class="panel">
@@ -121,14 +126,14 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 <div class="field">
 <div class="top"><label for="radius">Скругление углов</label><span class="val" id="radiusVal">22%</span></div>
 <input type="range" id="radius" min="0" max="50" step="1" value="22">
-<small>22% — как у твоего favicon. Apple-touch всегда экспортируется без скругления: iOS скругляет сама.</small>
+<small>22% — как у favicon. Maskable и Apple-touch всегда экспортируются квадратом: платформа маскирует сама.</small>
 </div>
 <label class="switch"><span>Safe-zone maskable</span><input type="checkbox" id="guides" checked><span class="track"></span></label>
 <label class="switch"><span>Шахматный фон</span><input type="checkbox" id="checker" checked><span class="track"></span></label>
 <label class="switch"><span>Маска iOS на превью 180</span><input type="checkbox" id="ios"><span class="track"></span></label>
 </div>
 <div class="group">
-<h2>OG-обложка</h2>
+<h2>Обложка и скриншоты</h2>
 <div class="field">
 <div class="top"><label for="ogPal">Палитра</label></div>
 <select id="ogPal">
@@ -147,30 +152,55 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 <div class="top"><label for="ogSub">Подзаголовок</label></div>
 <input type="text" id="ogSub" maxlength="120" value="Чат с передовыми моделями и студия генерации изображений — прямо в браузере.">
 </div>
+<label class="switch"><span>Зерно (крупный PNG)</span><input type="checkbox" id="grain"><span class="track"></span></label>
 </div>
 </section>
 
 <section class="cards">
 <div class="card">
-<div class="card-head"><b>512 × 512</b><small>PWA · maskable</small></div>
-<div class="view checker"><canvas id="c512" width="512" height="512" role="img" aria-label="Превью иконки 512 на 512"></canvas></div>
-<p class="hint" id="safeHint">Пунктирный круг — safe-zone: молния внутри, маска ничего не срежет.</p>
-<div class="card-foot"><code>assets/icons/icon-512.png</code><button type="button" class="btn" data-dl="512"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>PNG</button></div>
+<div class="card-head"><b>512 × 512</b><small>PWA · any</small></div>
+<div class="view checker" data-icon-view><canvas id="c512" width="512" height="512" role="img" aria-label="Превью иконки 512 на 512"></canvas></div>
+<div class="card-foot"><code>assets/icons/icon-512.png</code><span class="sz" data-sz="512" aria-live="polite"></span><button type="button" class="btn" data-dl="512"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>PNG</button></div>
 </div>
 <div class="card">
-<div class="card-head"><b>192 × 192</b><small>PWA</small></div>
-<div class="view checker"><canvas id="c192" width="192" height="192" role="img" aria-label="Превью иконки 192 на 192"></canvas></div>
-<div class="card-foot"><code>assets/icons/icon-192.png</code><button type="button" class="btn" data-dl="192"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>PNG</button></div>
+<div class="card-head"><b>512 × 512</b><small>PWA · maskable</small></div>
+<div class="view checker" data-icon-view><canvas id="cmask" width="512" height="512" role="img" aria-label="Превью maskable-иконки с безопасной зоной"></canvas></div>
+<p class="hint" id="safeHint">Пунктирный круг — safe-zone: маска Android ничего не срежет.</p>
+<div class="card-foot"><code>assets/icons/icon-maskable-512.png</code><span class="sz" data-sz="mask" aria-live="polite"></span><button type="button" class="btn" data-dl="mask"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>PNG</button></div>
+</div>
+<div class="card">
+<div class="card-head"><b>192 × 192</b><small>PWA · any</small></div>
+<div class="view checker" data-icon-view><canvas id="c192" width="192" height="192" role="img" aria-label="Превью иконки 192 на 192"></canvas></div>
+<div class="card-foot"><code>assets/icons/icon-192.png</code><span class="sz" data-sz="192" aria-live="polite"></span><button type="button" class="btn" data-dl="192"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>PNG</button></div>
 </div>
 <div class="card">
 <div class="card-head"><b>180 × 180</b><small>Apple touch · квадрат</small></div>
-<div class="view checker"><canvas id="c180" width="180" height="180" role="img" aria-label="Превью Apple touch иконки"></canvas></div>
-<div class="card-foot"><code>assets/icons/apple-touch-icon.png</code><button type="button" class="btn" data-dl="180"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>PNG</button></div>
+<div class="view checker" data-icon-view><canvas id="c180" width="180" height="180" role="img" aria-label="Превью Apple touch иконки"></canvas></div>
+<div class="card-foot"><code>assets/icons/apple-touch-icon.png</code><span class="sz" data-sz="180" aria-live="polite"></span><button type="button" class="btn" data-dl="180"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>PNG</button></div>
+</div>
+<div class="card">
+<div class="card-head"><b>SVG</b><small>векторные иконки</small></div>
+<div class="svg-row">
+<button type="button" class="btn" data-svg="favicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>favicon.svg</button>
+<button type="button" class="btn" data-svg="icon512"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>icon-512.svg</button>
+</div>
+<p class="hint">Обе矢量 иконки из манифеста и <code>&lt;link rel="icon"&gt;</code>.</p>
+<div class="card-foot"><code>assets/icons/*.svg</code></div>
 </div>
 <div class="card wide">
 <div class="card-head"><b>1200 × 630</b><small>Open Graph · Twitter</small></div>
 <div class="view"><canvas id="cog" width="1200" height="630" role="img" aria-label="Превью обложки для шеринга"></canvas></div>
-<div class="card-foot"><code>assets/og-image.png</code><button type="button" class="btn" data-dl="og"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>PNG</button></div>
+<div class="card-foot"><code>assets/og-image.png</code><span class="sz" data-sz="og" aria-live="polite"></span><button type="button" class="btn" data-dl="og"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>PNG</button></div>
+</div>
+<div class="card wide">
+<div class="card-head"><b>1280 × 720</b><small>Screenshot · form_factor wide</small></div>
+<div class="view"><canvas id="cwide" width="1280" height="720" role="img" aria-label="Превью десктопного скриншота чата"></canvas></div>
+<div class="card-foot"><code>assets/screenshot-wide.png</code><span class="sz" data-sz="wide" aria-live="polite"></span><button type="button" class="btn" data-dl="wide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>PNG</button></div>
+</div>
+<div class="card">
+<div class="card-head"><b>720 × 1280</b><small>Screenshot · narrow</small></div>
+<div class="view"><canvas id="cnarrow" width="720" height="1280" role="img" aria-label="Превью мобильного скриншота студии"></canvas></div>
+<div class="card-foot"><code>assets/screenshot-narrow.png</code><span class="sz" data-sz="narrow" aria-live="polite"></span><button type="button" class="btn" data-dl="narrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>PNG</button></div>
 </div>
 </section>
 
@@ -186,25 +216,28 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 (function () {
   'use strict';
 
-  const ICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8cff"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs><rect width="64" height="64" fill="#0a0a0f"/><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" transform="translate(12.8 12.8) scale(1.6)" fill="url(#g)"/></svg>';
+  const BOLT = '13 2 3 14 12 14 11 22 21 10 12 10 13 2';
+  const GRADIENT = '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8cff"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs>';
+  const ICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64">' + GRADIENT + '<rect width="64" height="64" fill="#0a0a0f"/><polygon points="' + BOLT + '" transform="translate(12.8 12.8) scale(1.6)" fill="url(#g)"/></svg>';
+  const FAVICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' + GRADIENT + '<rect width="64" height="64" rx="14" fill="#0a0a0f"/><polygon points="' + BOLT + '" transform="translate(12.8 12.8) scale(1.6)" fill="url(#g)"/></svg>';
 
   const PAL = {
-    nikita: { bg: '#0a0a0f', a1: '#4f8cff', a2: '#a855f7', a3: '#22d3ee', dim: '#a6a6c8', line: '#2a2a3a' },
-    ocean: { bg: '#050b14', a1: '#00d2ff', a2: '#3a7bd5', a3: '#5eead4', dim: '#8cb4db', line: '#1e3a5f' },
-    cyberpunk: { bg: '#0b0813', a1: '#06b6d4', a2: '#ec4899', a3: '#facc15', dim: '#e29ac6', line: '#3b1d6e' },
-    oled: { bg: '#000000', a1: '#3b82f6', a2: '#6366f1', a3: '#e5e7eb', dim: '#a3a3a3', line: '#262626' },
-    light: { bg: '#f8fafc', a1: '#2563eb', a2: '#7c3aed', a3: '#0891b2', dim: '#475569', line: '#dbe3ec' }
+    nikita: { bg: '#0a0a0f', bg2: '#111118', card: '#181820', hover: '#20202a', line: '#2a2a3a', text: '#eaeaea', dim: '#9a9ab0', muted: '#8b8ba8', a1: '#4f8cff', a2: '#a855f7', a3: '#22d3ee', solid: '#3d6fe6' },
+    ocean: { bg: '#050b14', bg2: '#0a1424', card: '#101f38', hover: '#162b4c', line: '#1e3a5f', text: '#e2f1ff', dim: '#8cb4db', muted: '#6f95bd', a1: '#00d2ff', a2: '#3a7bd5', a3: '#5eead4', solid: '#0ea5e9' },
+    cyberpunk: { bg: '#0b0813', bg2: '#140e24', card: '#1f1438', hover: '#2c1a4d', line: '#3b1d6e', text: '#fce7f3', dim: '#f472b6', muted: '#b07cf7', a1: '#06b6d4', a2: '#ec4899', a3: '#facc15', solid: '#0e7490' },
+    oled: { bg: '#000000', bg2: '#0a0a0a', card: '#121212', hover: '#1c1c1c', line: '#262626', text: '#ffffff', dim: '#a3a3a3', muted: '#8a8a8a', a1: '#3b82f6', a2: '#6366f1', a3: '#e5e7eb', solid: '#2563eb' },
+    light: { bg: '#f8fafc', bg2: '#ffffff', card: '#f1f5f9', hover: '#e2e8f0', line: '#cbd5e1', text: '#0f172a', dim: '#475569', muted: '#5b6779', a1: '#2563eb', a2: '#7c3aed', a3: '#0891b2', solid: '#2563eb' }
   };
 
   const TARGETS = [
-    { key: '512', file: 'icon-192.png', w: 192, h: 192, kind: 'icon' },
+    { key: '512', file: 'icon-512.png', w: 512, h: 512, kind: 'icon' },
+    { key: 'mask', file: 'icon-maskable-512.png', w: 512, h: 512, kind: 'icon', flat: true },
     { key: '192', file: 'icon-192.png', w: 192, h: 192, kind: 'icon' },
     { key: '180', file: 'apple-touch-icon.png', w: 180, h: 180, kind: 'icon', flat: true },
-    { key: 'og', file: 'og-image.png', w: 1200, h: 630, kind: 'og' }
+    { key: 'og', file: 'og-image.png', w: 1200, h: 630, kind: 'og' },
+    { key: 'wide', file: 'screenshot-wide.png', w: 1280, h: 720, kind: 'shot', mode: 'wide' },
+    { key: 'narrow', file: 'screenshot-narrow.png', w: 720, h: 1280, kind: 'shot', mode: 'narrow' }
   ];
-  TARGETS[0].file = 'icon-512.png';
-  TARGETS[0].w = 512;
-  TARGETS[0].h = 512;
 
   let img = null;
   let noiseCanvas = null;
@@ -212,6 +245,8 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
   let busy = false;
 
   function $(id) { return document.getElementById(id); }
+
+  function palette() { return PAL[$('ogPal').value] || PAL.nikita; }
 
   function toast(message, bad) {
     const box = $('toasts');
@@ -248,12 +283,48 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
     ctx.closePath();
   }
 
+  function box(ctx, x, y, w, h, r, fill, stroke, line) {
+    rounded(ctx, x, y, w, h, r);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = line || 1; ctx.stroke(); }
+  }
+
+  function txt(ctx, value, x, y, font, color, align) {
+    ctx.font = font;
+    ctx.fillStyle = color;
+    ctx.textAlign = align || 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(value, x, y);
+    ctx.textAlign = 'left';
+  }
+
+  function gradText(ctx, value, x, y, font, P, maxW) {
+    ctx.font = font;
+    const width = Math.min(ctx.measureText(value).width, maxW || Infinity);
+    const g = ctx.createLinearGradient(x, 0, x + Math.max(width, 1), 0);
+    g.addColorStop(0, P.a1);
+    g.addColorStop(1, P.a2);
+    ctx.fillStyle = g;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(value, x, y);
+  }
+
   function glow(ctx, x, y, r, hex, alpha) {
     const g = ctx.createRadialGradient(x, y, 0, x, y, r);
     g.addColorStop(0, rgba(hex, alpha));
     g.addColorStop(1, rgba(hex, 0));
     ctx.fillStyle = g;
     ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+
+  function grid(ctx, w, h, P, step, alpha) {
+    ctx.save();
+    ctx.strokeStyle = rgba(P.line, alpha);
+    ctx.lineWidth = 1;
+    for (let x = step; x < w; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = step; y < h; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+    ctx.restore();
   }
 
   function grain(ctx, w, h, alpha) {
@@ -263,8 +334,10 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
       noiseCanvas.height = 128;
       const nx = noiseCanvas.getContext('2d');
       const data = nx.createImageData(128, 128);
+      let seed = 0x9e3779b9;
       for (let i = 0; i < data.data.length; i += 4) {
-        const v = Math.floor(Math.random() * 255);
+        seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5;
+        const v = (seed >>> 0) & 255;
         data.data[i] = v;
         data.data[i + 1] = v;
         data.data[i + 2] = v;
@@ -284,23 +357,33 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
     const words = String(text || '').split(/\s+/).filter(Boolean);
     const lines = [];
     let line = '';
+    let truncated = false;
     for (let i = 0; i < words.length; i++) {
       const next = line ? line + ' ' + words[i] : words[i];
       if (ctx.measureText(next).width > maxWidth && line) {
         lines.push(line);
         line = words[i];
-        if (lines.length === maxLines) break;
+        if (lines.length === maxLines) { truncated = i < words.length; line = ''; break; }
       } else line = next;
     }
     if (lines.length < maxLines && line) lines.push(line);
     if (lines.length === maxLines) {
       let last = lines[maxLines - 1];
-      if (ctx.measureText(last).width > maxWidth) {
-        while (last.length > 3 && ctx.measureText(last + '…').width > maxWidth) last = last.slice(0, -1);
-        lines[maxLines - 1] = last + '…';
+      if (truncated || ctx.measureText(last).width > maxWidth) {
+        while (last.length > 1 && ctx.measureText(last + '…').width > maxWidth) last = last.slice(0, -1);
+        lines[maxLines - 1] = last.replace(/[\s.,;:]+$/, '') + '…';
       }
     }
     return lines;
+  }
+
+  function mark(ctx, x, y, size, radius) {
+    if (!img) return;
+    ctx.save();
+    rounded(ctx, x, y, size, size, radius);
+    ctx.clip();
+    ctx.drawImage(img, x, y, size, size);
+    ctx.restore();
   }
 
   function paintIcon(canvas, size, radiusPct, guides) {
@@ -328,10 +411,9 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
     const ctx = canvas.getContext('2d');
     const w = canvas.width;
     const h = canvas.height;
-    const key = $('ogPal').value;
-    const P = PAL[key] || PAL.nikita;
-    const light = key === 'light';
-    const k = light ? 0.55 : 1;
+    const P = palette();
+    const light = $('ogPal').value === 'light';
+    const k = light ? 0.5 : 1;
 
     ctx.clearRect(0, 0, w, h);
     ctx.fillStyle = P.bg;
@@ -339,15 +421,8 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
     glow(ctx, w * 0.14, h * 0.08, w * 0.44, P.a1, 0.4 * k);
     glow(ctx, w * 0.92, h * 0.2, w * 0.4, P.a2, 0.36 * k);
     glow(ctx, w * 0.55, h * 1.08, w * 0.45, P.a3, 0.22 * k);
-
-    ctx.save();
-    ctx.strokeStyle = rgba(P.line, 0.6);
-    ctx.lineWidth = 1;
-    for (let x = 60; x < w; x += 60) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
-    for (let y = 60; y < h; y += 60) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
-    ctx.restore();
-    grain(ctx, w, h, light ? 0.03 : 0.05);
-    if (!img) return;
+    grid(ctx, w, h, P, 60, 0.6);
+    if ($('grain').checked) grain(ctx, w, h, light ? 0.03 : 0.05);
 
     const pad = 80;
     const ms = 140;
@@ -362,12 +437,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
     ctx.fillStyle = P.bg;
     ctx.fill();
     ctx.restore();
-
-    ctx.save();
-    rounded(ctx, mx, my, ms, ms, mr);
-    ctx.clip();
-    ctx.drawImage(img, mx, my, ms, ms);
-    ctx.restore();
+    mark(ctx, mx, my, ms, mr);
 
     ctx.save();
     const border = ctx.createLinearGradient(mx, my, mx + ms, my + ms);
@@ -387,55 +457,281 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
       fs -= 2;
       ctx.font = '800 ' + fs + 'px Inter, system-ui, sans-serif';
     }
-    const tg = ctx.createLinearGradient(pad, 0, pad + Math.min(ctx.measureText(title).width, maxW), 0);
-    tg.addColorStop(0, P.a1);
-    tg.addColorStop(1, P.a2);
-    ctx.fillStyle = tg;
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillText(title, pad, 322);
+    gradText(ctx, title, pad, 322, '800 ' + fs + 'px Inter, system-ui, sans-serif', P, maxW);
 
     ctx.font = '400 29px Inter, system-ui, sans-serif';
-    ctx.fillStyle = P.dim;
     const sub = $('ogSub').value.trim() || 'Чат с передовыми моделями и студия генерации изображений — прямо в браузере.';
     wrapText(ctx, sub, maxW - 40, 2).forEach(function (line, i) {
-      ctx.fillText(line, pad, 378 + i * 40);
+      txt(ctx, line, pad, 378 + i * 40, '400 29px Inter, system-ui, sans-serif', P.dim);
     });
 
-    ctx.font = '500 21px "Fira Code", ui-monospace, monospace';
     const chip = 'AI CHAT · IMAGE STUDIO';
+    ctx.font = '500 21px "Fira Code", ui-monospace, monospace';
     const cw = ctx.measureText(chip).width + 44;
     const cy = 470;
+    box(ctx, pad, cy, cw, 46, 23, rgba(P.a1, 0.14), rgba(P.a1, 0.55), 1.4);
+    txt(ctx, chip, pad + cw / 2, cy + 30, '500 21px "Fira Code", ui-monospace, monospace', P.a1, 'center');
+    txt(ctx, 'nikitatretiak.github.io/nik-ai', w - pad, h - 46, '400 20px "Fira Code", ui-monospace, monospace', rgba(P.dim, 0.9), 'right');
+  }
+
+  function shotBase(ctx, w, h, P) {
+    const light = $('ogPal').value === 'light';
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = P.bg;
+    ctx.fillRect(0, 0, w, h);
+    glow(ctx, w * 0.1, 0, w * 0.5, P.a1, light ? 0.1 : 0.16);
+    glow(ctx, w * 0.95, h * 0.15, w * 0.45, P.a2, light ? 0.08 : 0.13);
+    if ($('grain').checked) grain(ctx, w, h, light ? 0.02 : 0.035);
+  }
+
+  function sendButton(ctx, x, y, size, P) {
+    const g = ctx.createLinearGradient(x, y, x + size, y + size);
+    g.addColorStop(0, P.a1);
+    g.addColorStop(1, P.a2);
+    box(ctx, x, y, size, size, 10, g, null);
     ctx.save();
-    rounded(ctx, pad, cy, cw, 46, 23);
-    ctx.fillStyle = rgba(P.a1, 0.14);
-    ctx.fill();
-    ctx.strokeStyle = rgba(P.a1, 0.55);
-    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    const cx = x + size / 2;
+    const cy = y + size / 2;
+    ctx.beginPath();
+    ctx.moveTo(cx - 8, cy + 8);
+    ctx.lineTo(cx + 9, cy - 9);
+    ctx.moveTo(cx + 9, cy - 9);
+    ctx.lineTo(cx - 2, cy - 5);
+    ctx.moveTo(cx + 9, cy - 9);
+    ctx.lineTo(cx + 5, cy + 2);
     ctx.stroke();
     ctx.restore();
-    ctx.fillStyle = P.a1;
-    ctx.textAlign = 'center';
-    ctx.fillText(chip, pad + cw / 2, cy + 30);
+  }
 
-    ctx.font = '400 20px "Fira Code", ui-monospace, monospace';
-    ctx.fillStyle = rgba(P.dim, 0.9);
-    ctx.textAlign = 'right';
-    ctx.fillText('nikitatretiak.github.io/nik-ai', w - pad, h - 46);
-    ctx.textAlign = 'left';
+  function paintWide(canvas) {
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    const P = palette();
+    shotBase(ctx, w, h, P);
+
+    ctx.fillStyle = P.bg2;
+    ctx.fillRect(0, 0, w, 64);
+    ctx.fillStyle = P.line;
+    ctx.fillRect(0, 63, w, 1);
+
+    mark(ctx, 24, 18, 28, 7);
+    gradText(ctx, 'Nikita AI', 62, 40, '800 19px Inter, system-ui, sans-serif', P, 140);
+    box(ctx, 168, 22, 40, 20, 6, rgba(P.a1, 0.16), P.a1, 1);
+    txt(ctx, 'HUB', 188, 36, '800 10px Inter, system-ui, sans-serif', P.a1, 'center');
+
+    box(ctx, 470, 15, 200, 34, 9, P.card, P.line, 1);
+    box(ctx, 473, 18, 96, 28, 7, P.solid, null);
+    txt(ctx, 'Чат', 521, 37, '600 14px Inter, system-ui, sans-serif', '#ffffff', 'center');
+    txt(ctx, 'Студия', 620, 37, '600 14px Inter, system-ui, sans-serif', P.dim, 'center');
+
+    box(ctx, 880, 15, 150, 34, 9, P.card, P.line, 1);
+    txt(ctx, 'GPT-5.4', 902, 37, '600 13px Inter, system-ui, sans-serif', P.text);
+    box(ctx, 1042, 15, 52, 34, 9, P.card, P.line, 1);
+    txt(ctx, 'RU', 1068, 37, '600 13px Inter, system-ui, sans-serif', P.text, 'center');
+    const cg = ctx.createLinearGradient(1106, 15, 1214, 49);
+    cg.addColorStop(0, P.a1);
+    cg.addColorStop(1, P.a2);
+    box(ctx, 1106, 15, 108, 34, 9, cg, null);
+    txt(ctx, 'Подключить', 1160, 37, '600 13px Inter, system-ui, sans-serif', '#ffffff', 'center');
+    box(ctx, 1226, 15, 34, 34, 9, P.card, P.line, 1);
+    ctx.save();
+    ctx.strokeStyle = P.dim;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(1243, 32, 4, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(1243, 32, 9, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = P.bg2;
+    ctx.fillRect(0, 64, 260, h - 64);
+    ctx.fillStyle = P.line;
+    ctx.fillRect(259, 64, 1, h - 64);
+    txt(ctx, 'Чаты', 20, 104, '600 14px Inter, system-ui, sans-serif', P.dim);
+    box(ctx, 208, 86, 32, 32, 8, P.card, P.line, 1);
+    ctx.save();
+    ctx.strokeStyle = P.text;
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(224, 94); ctx.lineTo(224, 110);
+    ctx.moveTo(216, 102); ctx.lineTo(232, 102);
+    ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = P.line;
+    ctx.fillRect(0, 130, 260, 1);
+
+    const chats = ['Квантовая запутанность', 'Debounce на TypeScript', 'Концепции лендинга', 'Ревью модуля api.js', 'Промпты для постера'];
+    chats.forEach(function (title, i) {
+      const y = 146 + i * 56;
+      if (i === 0) box(ctx, 10, y, 240, 48, 8, P.hover, P.a1, 1);
+      txt(ctx, title, 22, y + 22, (i === 0 ? '600 ' : '500 ') + '13px Inter, system-ui, sans-serif', i === 0 ? P.text : P.dim);
+      txt(ctx, ['12:04', '11:38', 'Вчера', 'Вчера', '14.12'][i], 22, y + 39, '400 11px Inter, system-ui, sans-serif', P.muted);
+    });
+
+    box(ctx, 780, 96, 460, 52, 12, P.card, P.a1, 1);
+    txt(ctx, 'Объясни квантовую запутанность простыми словами', 800, 128, '400 15px Inter, system-ui, sans-serif', P.text);
+
+    box(ctx, 300, 172, 700, 152, 12, P.bg2, P.line, 1);
+    const answer = 'Представь две монеты, связанные так, что результат одной мгновенно определяет другую — независимо от расстояния между ними.';
+    ctx.font = '400 15px Inter, system-ui, sans-serif';
+    wrapText(ctx, answer, 660, 3).forEach(function (line, i) {
+      txt(ctx, line, 320, 206 + i * 24, '400 15px Inter, system-ui, sans-serif', P.text);
+    });
+    box(ctx, 320, 286, 96, 22, 6, P.hover, P.line, 1);
+    txt(ctx, 'GPT-5.4', 368, 301, '600 11px Inter, system-ui, sans-serif', P.dim, 'center');
+    txt(ctx, '12:04 · 412 → 168', 430, 301, '400 11px Inter, system-ui, sans-serif', P.muted);
+
+    box(ctx, 900, 348, 340, 52, 12, P.card, P.a1, 1);
+    txt(ctx, 'Покажи пример кода на TypeScript', 920, 380, '400 15px Inter, system-ui, sans-serif', P.text);
+
+    box(ctx, 300, 424, 700, 184, 12, P.bg2, P.line, 1);
+    txt(ctx, 'Конечно. Вот минимальная типизированная модель:', 320, 456, '400 15px Inter, system-ui, sans-serif', P.text);
+    box(ctx, 320, 472, 660, 118, 8, '#0d0d14', 'rgba(255,255,255,0.08)', 1);
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.fillRect(321, 473, 658, 28);
+    box(ctx, 332, 478, 82, 18, 5, 'rgba(255,255,255,0.08)', 'rgba(255,255,255,0.12)', 1);
+    txt(ctx, 'typescript', 373, 491, '600 10px "Fira Code", ui-monospace, monospace', '#c9c9de', 'center');
+    txt(ctx, 'Копировать', 966, 491, '500 11px Inter, system-ui, sans-serif', '#c9c9de', 'right');
+    txt(ctx, 'function entangle(a: Qubit, b: Qubit): Pair {', 336, 524, '400 13px "Fira Code", ui-monospace, monospace', '#e6e6f2');
+    txt(ctx, '  return { a, b, correlated: true };', 336, 546, '400 13px "Fira Code", ui-monospace, monospace', '#e6e6f2');
+    txt(ctx, '}', 336, 568, '400 13px "Fira Code", ui-monospace, monospace', '#e6e6f2');
+
+    ctx.fillStyle = P.bg2;
+    ctx.fillRect(260, h - 88, w - 260, 88);
+    ctx.fillStyle = P.line;
+    ctx.fillRect(260, h - 88, w - 260, 1);
+    box(ctx, 284, h - 68, 892, 48, 10, P.card, P.line, 1);
+    txt(ctx, 'Введите сообщение...', 302, h - 38, '400 15px Inter, system-ui, sans-serif', P.muted);
+    sendButton(ctx, 1192, h - 68, 48, P);
+  }
+
+  function paintNarrow(canvas) {
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    const P = palette();
+    shotBase(ctx, w, h, P);
+
+    ctx.fillStyle = P.bg2;
+    ctx.fillRect(0, 0, w, 72);
+    ctx.fillStyle = P.line;
+    ctx.fillRect(0, 71, w, 1);
+    ctx.save();
+    ctx.strokeStyle = P.text;
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.moveTo(24, 28 + i * 8);
+      ctx.lineTo(46, 28 + i * 8);
+      ctx.stroke();
+    }
+    ctx.restore();
+    mark(ctx, 62, 22, 28, 7);
+    gradText(ctx, 'Nikita AI', 100, 44, '800 19px Inter, system-ui, sans-serif', P, 160);
+    box(ctx, 654, 20, 34, 34, 9, P.card, P.line, 1);
+    ctx.save();
+    ctx.strokeStyle = P.dim;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(671, 37, 4, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(671, 37, 9, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    box(ctx, 16, 88, 688, 40, 10, P.card, P.line, 1);
+    box(ctx, 344, 92, 356, 32, 8, P.solid, null);
+    txt(ctx, 'Чат', 172, 114, '600 15px Inter, system-ui, sans-serif', P.dim, 'center');
+    txt(ctx, 'Студия', 522, 114, '600 15px Inter, system-ui, sans-serif', '#ffffff', 'center');
+
+    box(ctx, 16, 144, 688, 316, 16, P.bg2, P.line, 1);
+    box(ctx, 32, 160, 656, 92, 10, P.card, P.line, 1);
+    txt(ctx, 'Неоновый город под дождём, отражения в лужах,', 48, 190, '400 15px Inter, system-ui, sans-serif', P.text);
+    txt(ctx, 'кинематографичный свет, 35 мм', 48, 214, '400 15px Inter, system-ui, sans-serif', P.text);
+    txt(ctx, 'Формат:', 32, 284, '600 13px Inter, system-ui, sans-serif', P.dim);
+    const ratios = ['1:1', '16:9', '9:16', '4:3', '3:2', '2:3', '21:9'];
+    let rx = 100;
+    let ry = 268;
+    ratios.forEach(function (ratio, i) {
+      const rw = ctx.measureText(ratio).width + 26;
+      if (rx + rw > 688) { rx = 32; ry += 38; }
+      const active = i === 1;
+      box(ctx, rx, ry, rw, 30, 8, active ? P.solid : P.card, active ? null : P.line, 1);
+      txt(ctx, ratio, rx + rw / 2, ry + 20, '600 13px Inter, system-ui, sans-serif', active ? '#ffffff' : P.dim, 'center');
+      rx += rw + 6;
+    });
+    txt(ctx, 'Модель:', 32, 382, '600 13px Inter, system-ui, sans-serif', P.dim);
+    box(ctx, 100, 362, 588, 36, 9, P.card, P.line, 1);
+    txt(ctx, 'Flux Schnell', 118, 385, '600 14px Inter, system-ui, sans-serif', P.text);
+    const gg = ctx.createLinearGradient(32, 410, 688, 446);
+    gg.addColorStop(0, P.a1);
+    gg.addColorStop(1, P.a2);
+    box(ctx, 32, 410, 656, 40, 10, gg, null);
+    txt(ctx, 'Создать', 360, 436, '700 15px Inter, system-ui, sans-serif', '#ffffff', 'center');
+
+    txt(ctx, 'Галерея генераций', 16, 502, '700 17px Inter, system-ui, sans-serif', P.text);
+    box(ctx, 566, 484, 138, 30, 8, P.card, P.line, 1);
+    txt(ctx, 'Очистить', 635, 504, '500 12px Inter, system-ui, sans-serif', P.dim, 'center');
+
+    const tiles = [
+      { y: 528, x: 16, a: P.a1, b: P.a2, label: 'Flux Schnell • 16:9', prompt: 'Неоновый город под дождём' },
+      { y: 528, x: 368, a: P.a2, b: P.a3, label: 'Z-Image Turbo • 16:9', prompt: 'Портрет в мягком свете' },
+      { y: 880, x: 16, a: P.a3, b: P.a1, label: 'Flux Schnell • 16:9', prompt: 'Горный рассвет, туман' },
+      { y: 880, x: 368, a: P.a1, b: P.a3, label: 'Hotshot XL • 16:9', prompt: 'Абстрактные волны' }
+    ];
+    tiles.forEach(function (tile) {
+      const size = 336;
+      ctx.save();
+      rounded(ctx, tile.x, tile.y, size, size, 12);
+      ctx.clip();
+      const tg = ctx.createLinearGradient(tile.x, tile.y, tile.x + size, tile.y + size);
+      tg.addColorStop(0, rgba(tile.a, 0.85));
+      tg.addColorStop(1, rgba(tile.b, 0.85));
+      ctx.fillStyle = tg;
+      ctx.fillRect(tile.x, tile.y, size, size);
+      glow(ctx, tile.x + size * 0.3, tile.y + size * 0.35, size * 0.5, '#ffffff', 0.16);
+      const og = ctx.createLinearGradient(0, tile.y + size - 110, 0, tile.y + size);
+      og.addColorStop(0, 'rgba(0,0,0,0)');
+      og.addColorStop(1, 'rgba(0,0,0,0.85)');
+      ctx.fillStyle = og;
+      ctx.fillRect(tile.x, tile.y + size - 110, size, 110);
+      ctx.restore();
+      box(ctx, tile.x, tile.y, size, size, 12, null, P.line, 1);
+      box(ctx, tile.x + 10, tile.y + 10, ctx.measureText(tile.label).width + 40, 24, 6, 'rgba(0,0,0,0.68)', 'rgba(255,255,255,0.18)', 1);
+      txt(ctx, tile.label, tile.x + 20, tile.y + 26, '600 11px Inter, system-ui, sans-serif', '#ffffff');
+      box(ctx, tile.x + size - 40, tile.y + 10, 28, 28, 7, 'rgba(0,0,0,0.55)', 'rgba(255,255,255,0.2)', 1);
+      box(ctx, tile.x + size - 74, tile.y + 10, 28, 28, 7, 'rgba(0,0,0,0.55)', 'rgba(255,255,255,0.2)', 1);
+      txt(ctx, tile.prompt, tile.x + 14, tile.y + size - 22, '500 13px Inter, system-ui, sans-serif', '#ffffff');
+    });
+  }
+
+  function paintShot(canvas, mode) {
+    if (mode === 'wide') paintWide(canvas);
+    else paintNarrow(canvas);
   }
 
   function renderIcons() {
     const radius = Number($('radius').value);
     const guides = $('guides').checked;
     $('radiusVal').textContent = radius + '%';
-    paintIcon($('c512'), 512, radius, guides);
-    paintIcon($('c192'), 192, radius, guides);
-    paintIcon($('c180'), 180, 0, guides);
+    paintIcon($('c512'), 512, radius, false);
+    paintIcon($('cmask'), 512, 0, guides);
+    paintIcon($('c192'), 192, radius, false);
+    paintIcon($('c180'), 180, 0, false);
     paintIcon($('cmock'), 120, radius, false);
     $('c180').classList.toggle('squircle', $('ios').checked);
     const checker = $('checker').checked;
-    document.querySelectorAll('.view').forEach(function (view) {
+    document.querySelectorAll('[data-icon-view]').forEach(function (view) {
       view.classList.toggle('checker', checker);
     });
     $('safeHint').style.display = guides ? 'block' : 'none';
@@ -447,7 +743,31 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
       raf = 0;
       renderIcons();
       paintOG($('cog'));
+      paintShot($('cwide'), 'wide');
+      paintShot($('cnarrow'), 'narrow');
     });
+  }
+
+  function formatBytes(bytes) {
+    if (bytes < 1024) return bytes + ' Б';
+    if (bytes < 1048576) return Math.round(bytes / 1024) + ' КБ';
+    return (bytes / 1048576).toFixed(2) + ' МБ';
+  }
+
+  function reportSize(key, bytes) {
+    const node = document.querySelector('[data-sz="' + key + '"]');
+    if (node) node.textContent = formatBytes(bytes);
+  }
+
+  function saveBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
   }
 
   function exportTarget(target) {
@@ -456,19 +776,14 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
       canvas.width = target.w;
       canvas.height = target.h;
       if (target.kind === 'og') paintOG(canvas);
+      else if (target.kind === 'shot') paintShot(canvas, target.mode);
       else paintIcon(canvas, target.w, target.flat ? 0 : Number($('radius').value), false);
       try {
         canvas.toBlob(function (blob) {
           if (!blob) { toast('Ошибка экспорта PNG', true); resolve(false); return; }
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement('a');
-          link.href = url;
-          link.download = target.file;
-          document.body.appendChild(link);
-          link.click();
-          link.remove();
-          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-          toast('Сохранено: ' + target.file);
+          saveBlob(blob, target.file);
+          reportSize(target.key, blob.size);
+          toast('Сохранено: ' + target.file + ' · ' + formatBytes(blob.size));
           resolve(true);
         }, 'image/png');
       } catch (e) {
@@ -476,6 +791,13 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
         resolve(false);
       }
     });
+  }
+
+  function exportSvg(kind) {
+    const source = kind === 'favicon' ? FAVICON_SVG : ICON_SVG;
+    const filename = kind === 'favicon' ? 'favicon.svg' : 'icon-512.svg';
+    saveBlob(new Blob([source], { type: 'image/svg+xml;charset=utf-8' }), filename);
+    toast('Сохранено: ' + filename);
   }
 
   async function downloadAll() {
@@ -486,11 +808,14 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
     let count = 0;
     for (const target of TARGETS) {
       if (await exportTarget(target)) count++;
-      await new Promise(function (r) { setTimeout(r, 420); });
+      await new Promise(function (r) { setTimeout(r, 450); });
     }
+    exportSvg('favicon');
+    await new Promise(function (r) { setTimeout(r, 450); });
+    exportSvg('icon512');
     busy = false;
     $('all').disabled = false;
-    toast('Готово — файлов: ' + count);
+    toast('Готово — PNG: ' + count + ', SVG: 2');
   }
 
   function loadIcon() {
@@ -517,14 +842,27 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
     });
   });
 
-  ['radius', 'guides', 'checker', 'ios', 'ogPal', 'ogTitle', 'ogSub'].forEach(function (id) {
-    $(id).addEventListener('input', renderAll);
+  document.querySelectorAll('[data-svg]').forEach(function (button) {
+    button.addEventListener('click', function () { exportSvg(button.getAttribute('data-svg')); });
   });
 
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(renderAll).catch(function () {});
+  ['radius', 'guides', 'checker', 'ios', 'grain', 'ogPal', 'ogTitle', 'ogSub'].forEach(function (id) {
+    $(id).addEventListener('input', renderAll);
+    $(id).addEventListener('change', renderAll);
+  });
+
+  if (document.fonts && document.fonts.load) {
+    Promise.all([
+      document.fonts.load('800 78px Inter'),
+      document.fonts.load('600 15px Inter'),
+      document.fonts.load('400 29px Inter'),
+      document.fonts.load('500 21px "Fira Code"'),
+      document.fonts.load('400 13px "Fira Code"')
+    ]).then(renderAll).catch(function () {});
+    if (document.fonts.ready) document.fonts.ready.then(renderAll).catch(function () {});
   }
 
+  renderAll();
   loadIcon();
 })();
 </script>

@@ -2,9 +2,11 @@ const CLIENT_APP_KEY = 'pk_ew9nLzfZWHAn5WD2';
 const AUTH_AUTHORIZE_URL = 'https://enter.pollinations.ai/authorize';
 const AUTH_TOKEN_URL = 'https://enter.pollinations.ai/api/oauth/token';
 const AUTH_TOKEN_KEY = 'nikitaai_user_token';
+const AUTH_EXPIRES_KEY = 'nikitaai_user_token_expires';
 const AUTH_VERIFIER_KEY = 'pkce_code_verifier';
 const AUTH_STATE_KEY = 'oauth_state';
 const AUTH_SCOPE = 'profile usage';
+const AUTH_MODELS = 'text,image';
 const AUTH_TIMEOUT = 20000;
 const AUTH_MAX_ERROR = 200;
 const AUTH_STRIP_PARAMS = ['code', 'state', 'error', 'error_description', 'error_uri', 'iss', 'scope'];
@@ -13,12 +15,26 @@ const AUTH_LEX = {
   ru: {
     auth_insecure: 'Вход доступен только в защищённом контексте (HTTPS)',
     auth_timeout: 'сервер авторизации не ответил вовремя',
-    auth_token_missing: 'сервер не вернул токен доступа'
+    auth_token_missing: 'сервер не вернул токен доступа',
+    auth_offline: 'нет подключения к интернету',
+    auth_network: 'не удалось связаться с сервером авторизации',
+    auth_server: 'сервер авторизации временно недоступен',
+    auth_rate_limit: 'слишком много попыток — подождите немного',
+    auth_failed: 'сервер отклонил запрос авторизации',
+    auth_storage: 'хранилище браузера недоступно',
+    auth_expired: 'Сессия истекла — подключите аккаунт заново'
   },
   en: {
     auth_insecure: 'Sign-in requires a secure context (HTTPS)',
     auth_timeout: 'authorization server timed out',
-    auth_token_missing: 'authorization server returned no access token'
+    auth_token_missing: 'authorization server returned no access token',
+    auth_offline: 'no internet connection',
+    auth_network: 'could not reach the authorization server',
+    auth_server: 'authorization server is temporarily unavailable',
+    auth_rate_limit: 'too many attempts — please wait a moment',
+    auth_failed: 'the server rejected the authorization request',
+    auth_storage: 'browser storage is unavailable',
+    auth_expired: 'Session expired — please reconnect your account'
   }
 };
 
@@ -60,6 +76,54 @@ function authCryptoReady() {
     !!crypto.subtle &&
     typeof TextEncoder === 'function' &&
     typeof btoa === 'function';
+}
+
+function getAuthToken() {
+  const token = session.get(AUTH_TOKEN_KEY);
+  return typeof token === 'string' && token.trim() ? token.trim() : null;
+}
+
+function getAuthExpiry() {
+  const value = Number(session.get(AUTH_EXPIRES_KEY));
+  return isFinite(value) && value > 0 ? value : 0;
+}
+
+function authState() {
+  const token = getAuthToken();
+  if (!token) return null;
+  const expires = getAuthExpiry();
+  if (expires && Date.now() >= expires) {
+    clearAuthToken();
+    return null;
+  }
+  return token;
+}
+
+function storeAuthToken(token, expiresIn) {
+  if (!session.set(AUTH_TOKEN_KEY, token)) return false;
+  const seconds = Number(expiresIn);
+  if (isFinite(seconds) && seconds > 0) session.set(AUTH_EXPIRES_KEY, String(Date.now() + seconds * 1000));
+  else session.remove(AUTH_EXPIRES_KEY);
+  return true;
+}
+
+function clearAuthToken() {
+  session.remove(AUTH_TOKEN_KEY);
+  session.remove(AUTH_EXPIRES_KEY);
+  storage.remove(AUTH_TOKEN_KEY);
+  storage.remove(AUTH_EXPIRES_KEY);
+}
+
+function migrateLegacyToken() {
+  const legacy = storage.get(AUTH_TOKEN_KEY);
+  if (!legacy) return;
+  const legacyExpires = Number(storage.get(AUTH_EXPIRES_KEY)) || 0;
+  storage.remove(AUTH_TOKEN_KEY);
+  storage.remove(AUTH_EXPIRES_KEY);
+  if (legacyExpires && Date.now() >= legacyExpires) return;
+  if (getAuthToken()) return;
+  session.set(AUTH_TOKEN_KEY, legacy);
+  if (legacyExpires) session.set(AUTH_EXPIRES_KEY, String(legacyExpires));
 }
 
 function authStripParams() {
@@ -104,7 +168,7 @@ async function generateCodeChallenge(verifier) {
 
 async function loginWithPollinations() {
   if (authBusy) return;
-  if (storage.get(AUTH_TOKEN_KEY)) {
+  if (authState()) {
     if (typeof openSettings === 'function') openSettings();
     return;
   }
@@ -119,18 +183,23 @@ async function loginWithPollinations() {
     const codeVerifier = generateRandomString(64);
     const state = generateRandomString(24);
     const codeChallenge = await generateCodeChallenge(codeVerifier);
-    session.set(AUTH_VERIFIER_KEY, codeVerifier);
-    session.set(AUTH_STATE_KEY, state);
+    if (!session.set(AUTH_VERIFIER_KEY, codeVerifier) || !session.set(AUTH_STATE_KEY, state)) {
+      throw new Error(authT('auth_storage'));
+    }
     const params = new URLSearchParams({
       response_type: 'code',
       client_id: CLIENT_APP_KEY,
       redirect_uri: getRedirectUri(),
       scope: AUTH_SCOPE,
+      models: AUTH_MODELS,
       state: state,
       code_challenge: codeChallenge,
       code_challenge_method: 'S256'
     });
     window.location.assign(AUTH_AUTHORIZE_URL + '?' + params.toString());
+    authBusy = false;
+    updateAuthButton();
+    updateModal();
   } catch (err) {
     session.remove(AUTH_VERIFIER_KEY);
     session.remove(AUTH_STATE_KEY);
@@ -167,6 +236,11 @@ async function handleOAuthCallback() {
     return;
   }
 
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    authNotify(authT('toast_login_error') + authT('auth_offline'), true);
+    return;
+  }
+
   authBusy = true;
   updateAuthButton();
   updateModal();
@@ -186,26 +260,28 @@ async function handleOAuthCallback() {
         code_verifier: savedVerifier
       }),
       signal: controller.signal,
-      credentials: 'omit'
+      mode: 'cors',
+      credentials: 'omit',
+      cache: 'no-store'
     });
     const payload = await response.json().catch(function () { return null; });
     if (!response.ok) {
       const detail = payload && (payload.error_description || payload.error || payload.message);
-      throw new Error(authClean(detail) || String(response.status));
+      if (detail) throw new Error(authClean(detail));
+      if (response.status === 429) throw new Error(authT('auth_rate_limit'));
+      if (response.status >= 500) throw new Error(authT('auth_server'));
+      throw new Error(authT('auth_failed'));
     }
     const token = payload && typeof payload.access_token === 'string' ? payload.access_token.trim() : '';
     if (!token) throw new Error(authT('auth_token_missing'));
-    storage.set(AUTH_TOKEN_KEY, token);
-    updateAuthButton();
-    updateModal();
+    if (!storeAuthToken(token, payload.expires_in)) throw new Error(authT('auth_storage'));
     authNotify(authT('toast_connected'));
     try { window.dispatchEvent(new CustomEvent('nikita:authorized')); } catch (e) {}
   } catch (err) {
-    const timedOut = err && err.name === 'AbortError';
-    storage.remove(AUTH_TOKEN_KEY);
-    updateAuthButton();
-    updateModal();
-    authNotify(authT('toast_login_error') + (timedOut ? authT('auth_timeout') : authClean(err && err.message)), true);
+    clearAuthToken();
+    const message = err && err.name === 'AbortError' ? authT('auth_timeout')
+      : (err instanceof TypeError ? authT('auth_network') : authClean(err && err.message));
+    authNotify(authT('toast_login_error') + (message || authT('auth_network')), true);
   } finally {
     clearTimeout(timer);
     authBusy = false;
@@ -215,7 +291,7 @@ async function handleOAuthCallback() {
 }
 
 function logout() {
-  storage.remove(AUTH_TOKEN_KEY);
+  clearAuthToken();
   session.remove(AUTH_VERIFIER_KEY);
   session.remove(AUTH_STATE_KEY);
   updateAuthButton();
@@ -226,39 +302,45 @@ function logout() {
 }
 
 function updateAuthButton() {
-  const token = storage.get(AUTH_TOKEN_KEY);
+  const connected = !!authState();
   const authBtn = document.getElementById('auth-btn');
   const authTextSpan = document.getElementById('auth-text');
   if (authBtn) {
-    authBtn.disabled = !!token || authBusy;
-    authBtn.title = token ? authT('auth_status_connected') : authT('modal_login');
-    authBtn.setAttribute('aria-label', token ? authT('auth_connected') : authT('auth_connect'));
+    authBtn.setAttribute('aria-busy', authBusy ? 'true' : 'false');
+    authBtn.disabled = connected || authBusy;
+    authBtn.title = connected ? authT('auth_status_connected') : authT('modal_login');
+    authBtn.setAttribute('aria-label', connected ? authT('auth_connected') : authT('auth_connect'));
   }
   if (authTextSpan) {
-    authTextSpan.textContent = authBusy ? authT('toast_connecting') : (token ? authT('auth_connected') : authT('auth_connect'));
+    authTextSpan.textContent = authBusy ? authT('toast_connecting') : (connected ? authT('auth_connected') : authT('auth_connect'));
   }
 }
 
 function updateModal() {
-  const token = storage.get(AUTH_TOKEN_KEY);
+  const connected = !!authState();
   const authStatus = document.getElementById('auth-status-text');
   const modalAuthBtn = document.getElementById('modal-auth-btn');
   const modalLogoutBtn = document.getElementById('modal-logout-btn');
   if (authStatus) {
-    authStatus.textContent = token ? authT('auth_status_connected') : authT('auth_status_disconnected');
-    authStatus.style.color = token ? 'var(--success)' : '';
+    authStatus.textContent = connected ? authT('auth_status_connected') : authT('auth_status_disconnected');
+    authStatus.style.color = connected ? 'var(--success)' : '';
   }
   if (modalAuthBtn) {
-    modalAuthBtn.style.display = token ? 'none' : 'inline-flex';
+    modalAuthBtn.setAttribute('aria-busy', authBusy ? 'true' : 'false');
+    modalAuthBtn.style.display = connected ? 'none' : 'inline-flex';
     modalAuthBtn.disabled = authBusy;
   }
-  if (modalLogoutBtn) modalLogoutBtn.style.display = token ? 'inline-flex' : 'none';
+  if (modalLogoutBtn) modalLogoutBtn.style.display = connected ? 'inline-flex' : 'none';
 }
 
 function initAuth() {
+  migrateLegacyToken();
+  const hadToken = !!getAuthToken();
+  const token = authState();
+  if (hadToken && !token) authNotify(authT('auth_expired'), true);
   updateAuthButton();
   updateModal();
-  handleOAuthCallback();
+  handleOAuthCallback().catch(function () {});
 }
 
 window.addEventListener('nikita:unauthorized', function () {
@@ -267,7 +349,20 @@ window.addEventListener('nikita:unauthorized', function () {
 });
 
 window.addEventListener('storage', function (e) {
-  if (e.key !== AUTH_TOKEN_KEY) return;
+  if (e.key !== null && e.key !== AUTH_TOKEN_KEY && e.key !== AUTH_EXPIRES_KEY) return;
+  updateAuthButton();
+  updateModal();
+});
+
+window.addEventListener('pageshow', function (event) {
+  if (!event.persisted) return;
+  authBusy = false;
+  updateAuthButton();
+  updateModal();
+});
+
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState !== 'visible') return;
   updateAuthButton();
   updateModal();
 });

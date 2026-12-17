@@ -1,8 +1,13 @@
 (function () {
   'use strict';
 
+  if (window.NikitaPWA) return;
+
   const SW_FILE = 'sw.js';
   const INSTALL_DISMISS_KEY = 'nikitaai_pwa_install_dismissed';
+  const INSTALL_DISMISS_DAYS = 7;
+  const UPDATE_CHECK_INTERVAL = 1800000;
+  const MESSAGE_TIMEOUT = 30000;
 
   const PWA_LEX = {
     ru: {
@@ -11,6 +16,7 @@
       installed: 'Nikita AI Hub установлен на устройство',
       install: 'Установить приложение',
       install_hint: 'Добавить на главный экран',
+      install_ios_hint: 'На iPhone/iPad: нажмите «Поделиться», затем «На экран "Домой"».',
       cache_clear: 'Очистить кэш приложения',
       cache_cleared: 'Кэш очищен — свежие файлы загружены',
       cache_failed: 'Не удалось очистить кэш',
@@ -23,6 +29,7 @@
       installed: 'Nikita AI Hub installed on your device',
       install: 'Install app',
       install_hint: 'Add to home screen',
+      install_ios_hint: 'On iPhone/iPad: tap Share, then "Add to Home Screen".',
       cache_clear: 'Clear app cache',
       cache_cleared: 'Cache cleared — fresh files loaded',
       cache_failed: 'Could not clear the cache',
@@ -35,8 +42,11 @@
   let refreshing = false;
   let installBtn = null;
   let cacheBtn = null;
+  let iosHint = null;
   let updateWorker = null;
   let pwaReady = false;
+  let swRegistration = null;
+  let lastUpdateCheck = 0;
 
   function lang() {
     return typeof currentLang !== 'undefined' && currentLang === 'en' ? 'en' : 'ru';
@@ -53,8 +63,15 @@
   }
 
   function isStandalone() {
-    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
-      window.navigator.standalone === true;
+    if (window.navigator.standalone === true) return true;
+    if (!window.matchMedia) return false;
+    return window.matchMedia('(display-mode: standalone)').matches ||
+      window.matchMedia('(display-mode: minimal-ui)').matches;
+  }
+
+  function isIOS() {
+    const ua = navigator.userAgent || '';
+    return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   }
 
   function supported() {
@@ -63,23 +80,68 @@
     return window.location.protocol === 'https:' || host === 'localhost' || host === '127.0.0.1' || host === '[::1]';
   }
 
-  function send(type) {
+  function installDismissed() {
+    const raw = storage.get(INSTALL_DISMISS_KEY);
+    if (!raw) return false;
+    const ts = Number(raw);
+    if (!isFinite(ts) || ts <= 1) return false;
+    return Date.now() - ts < INSTALL_DISMISS_DAYS * 86400000;
+  }
+
+  function send(type, timeoutMs) {
     return new Promise(function (resolve, reject) {
       const controller = navigator.serviceWorker && navigator.serviceWorker.controller;
       if (!controller) { reject(new Error('no-controller')); return; }
       const channel = new MessageChannel();
-      const timer = setTimeout(function () { reject(new Error('timeout')); }, 8000);
+      let settled = false;
+      const timer = setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        try { channel.port1.close(); } catch (e) {}
+        reject(new Error('timeout'));
+      }, timeoutMs || MESSAGE_TIMEOUT);
       channel.port1.onmessage = function (event) {
+        if (settled) return;
+        settled = true;
         clearTimeout(timer);
-        resolve(event.data || {});
+        try { channel.port1.close(); } catch (e) {}
+        const data = event.data || {};
+        if (data.ok === false) reject(new Error('sw-error'));
+        else resolve(data);
       };
       try {
         controller.postMessage({ type: type }, [channel.port2]);
       } catch (e) {
+        if (settled) return;
+        settled = true;
         clearTimeout(timer);
+        try { channel.port1.close(); } catch (e2) {}
         reject(e);
       }
     });
+  }
+
+  async function clearCachesViaPage() {
+    if (!('caches' in window)) throw new Error('no-caches');
+    const names = await caches.keys();
+    const own = names.filter(function (name) { return name.indexOf('nikita-ai-') === 0; });
+    if (!own.length) throw new Error('no-caches');
+    await Promise.all(own.map(function (name) { return caches.delete(name); }));
+  }
+
+  async function clearCaches() {
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+        await send('CLEAR_CACHES', MESSAGE_TIMEOUT);
+      } else {
+        await clearCachesViaPage();
+      }
+      notify(pt('cache_cleared'));
+      return true;
+    } catch (e) {
+      notify(pt('cache_failed'), true);
+      return false;
+    }
   }
 
   function offerUpdate(worker) {
@@ -88,20 +150,16 @@
     notify(pt('update_ready'), false, {
       label: pt('update_action'),
       onClick: function () {
-        try { worker.postMessage({ type: 'SKIP_WAITING' }); } catch (e) { window.location.reload(); }
+        refreshing = true;
+        try {
+          worker.postMessage({ type: 'SKIP_WAITING' });
+        } catch (e) {
+          window.location.reload();
+          return;
+        }
+        setTimeout(function () { if (refreshing) window.location.reload(); }, 5000);
       }
     });
-  }
-
-  async function clearCaches() {
-    try {
-      await send('CLEAR_CACHES');
-      notify(pt('cache_cleared'));
-      return true;
-    } catch (e) {
-      notify(pt('cache_failed'), true);
-      return false;
-    }
   }
 
   function makeButton(id, label, handler) {
@@ -115,6 +173,19 @@
     return btn;
   }
 
+  function syncInstallUI() {
+    const standalone = isStandalone();
+    const dismissed = installDismissed();
+    if (installBtn) {
+      installBtn.style.display = (!standalone && !dismissed && deferredPrompt) ? 'inline-flex' : 'none';
+    }
+    if (iosHint) {
+      const show = !standalone && !dismissed && !deferredPrompt && isIOS();
+      iosHint.style.display = show ? 'block' : 'none';
+      if (show) iosHint.textContent = pt('install_ios_hint');
+    }
+  }
+
   function buildSettingsControls() {
     const modal = document.querySelector('#settings-modal .modal');
     if (!modal) return;
@@ -123,13 +194,14 @@
     if (!installBtn) {
       installBtn = makeButton('pwa-install-btn', pt('install'), async function () {
         if (!deferredPrompt) return;
-        try {
-          deferredPrompt.prompt();
-          const choice = await deferredPrompt.userChoice;
-          if (choice && choice.outcome === 'dismissed') storage.set(INSTALL_DISMISS_KEY, '1');
-        } catch (e) {}
+        const promptEvent = deferredPrompt;
         deferredPrompt = null;
-        installBtn.style.display = 'none';
+        try {
+          promptEvent.prompt();
+          const choice = await promptEvent.userChoice;
+          if (choice && choice.outcome === 'dismissed') storage.set(INSTALL_DISMISS_KEY, String(Date.now()));
+        } catch (e) {}
+        syncInstallUI();
       });
       installBtn.title = pt('install_hint');
       installBtn.style.display = 'none';
@@ -144,6 +216,21 @@
       cacheBtn.querySelector('svg').innerHTML = '<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14z"/>';
       modal.insertBefore(cacheBtn, anchor);
     }
+
+    if (!iosHint) {
+      iosHint = document.createElement('p');
+      iosHint.id = 'pwa-ios-hint';
+      Object.assign(iosHint.style, {
+        display: 'none',
+        fontSize: '0.78rem',
+        color: 'var(--text-secondary)',
+        margin: '4px 0',
+        lineHeight: '1.4'
+      });
+      modal.insertBefore(iosHint, anchor);
+    }
+
+    syncInstallUI();
   }
 
   function refreshLabels() {
@@ -152,11 +239,26 @@
       installBtn.title = pt('install_hint');
     }
     if (cacheBtn) cacheBtn.querySelector('span').textContent = pt('cache_clear');
+    if (iosHint && iosHint.style.display !== 'none') iosHint.textContent = pt('install_ios_hint');
+  }
+
+  function syncDisplayMode() {
+    document.documentElement.setAttribute('data-display-mode', isStandalone() ? 'standalone' : 'browser');
+  }
+
+  function checkForUpdate() {
+    if (!swRegistration) return;
+    const now = Date.now();
+    if (now - lastUpdateCheck < UPDATE_CHECK_INTERVAL) return;
+    lastUpdateCheck = now;
+    swRegistration.update().catch(function () {});
   }
 
   function register() {
     if (!supported()) return;
     navigator.serviceWorker.register(SW_FILE, { scope: './' }).then(function (registration) {
+      swRegistration = registration;
+      lastUpdateCheck = Date.now();
       if (registration.waiting && navigator.serviceWorker.controller) offerUpdate(registration.waiting);
       registration.addEventListener('updatefound', function () {
         const worker = registration.installing;
@@ -171,13 +273,9 @@
     }).catch(function () {});
 
     navigator.serviceWorker.addEventListener('controllerchange', function () {
-      if (refreshing) return;
-      refreshing = true;
-      window.location.reload();
-    });
-
-    navigator.serviceWorker.addEventListener('message', function (event) {
-      if (event.data && event.data.type === 'SW_ACTIVATED') buildSettingsControls();
+      if (refreshing) { window.location.reload(); return; }
+      updateWorker = null;
+      buildSettingsControls();
     });
   }
 
@@ -185,37 +283,38 @@
     if (pwaReady) return;
     pwaReady = true;
     buildSettingsControls();
+    syncDisplayMode();
 
     window.addEventListener('beforeinstallprompt', function (e) {
       e.preventDefault();
       deferredPrompt = e;
-      if (isStandalone() || storage.get(INSTALL_DISMISS_KEY) === '1') return;
       buildSettingsControls();
-      if (installBtn) installBtn.style.display = 'inline-flex';
+      syncInstallUI();
     });
 
     window.addEventListener('appinstalled', function () {
       deferredPrompt = null;
-      if (installBtn) installBtn.style.display = 'none';
       storage.remove(INSTALL_DISMISS_KEY);
+      syncInstallUI();
       notify(pt('installed'));
     });
 
-    if (isStandalone()) document.documentElement.setAttribute('data-display-mode', 'standalone');
+    window.addEventListener('nikita:langchange', function () { refreshLabels(); });
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') checkForUpdate();
+    });
+    setInterval(checkForUpdate, UPDATE_CHECK_INTERVAL);
+
+    if (window.matchMedia) {
+      const mq = window.matchMedia('(display-mode: standalone)');
+      const onChange = function () { syncDisplayMode(); syncInstallUI(); };
+      if (mq.addEventListener) mq.addEventListener('change', onChange);
+      else if (mq.addListener) mq.addListener(onChange);
+    }
 
     if (document.readyState === 'complete') register();
     else window.addEventListener('load', register, { once: true });
-
-    if (typeof MutationObserver !== 'undefined') {
-      let last = lang();
-      const observer = new MutationObserver(function () {
-        const next = lang();
-        if (next === last) return;
-        last = next;
-        refreshLabels();
-      });
-      observer.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-    }
   }
 
   window.NikitaPWA = {

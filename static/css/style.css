@@ -1,5 +1,7 @@
-@import "./themes.css";
-@import "./layout.css";
-@import "./components.css";
-@import "./models.css";
-@import "./studio.css";
+@layer tokens, layout, components, features;
+
+@import "./themes.css" layer(tokens);
+@import "./layout.css" layer(layout);
+@import "./components.css" layer(components);
+@import "./models.css" layer(features.models);
+@import "./studio.css" layer(features.studio);

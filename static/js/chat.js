@@ -5,6 +5,8 @@ const CHAT_VERSION = 2;
 const CONTEXT_CHAR_BUDGET = 12000;
 const CONTEXT_MAX_MESSAGES = 24;
 const STREAM_PAINT_INTERVAL = 60;
+const STREAM_PAINT_MAX = 260;
+const CHAT_SEARCH_DEBOUNCE = 120;
 const UNDO_WINDOW = 30000;
 
 const chatContainer = document.getElementById('chat-container');
@@ -18,23 +20,25 @@ const chatSendButton = chatViewEl ? chatViewEl.querySelector('.input-area .btn-p
 const chatScriptSrc = document.currentScript && document.currentScript.src ? document.currentScript.src : '';
 const chatApiSrc = chatScriptSrc ? new URL('api.js', chatScriptSrc).href : 'static/js/api.js';
 
-const SEND_ICON = '<svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>';
-const STOP_ICON = '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
-const COPY_ICON = '<svg viewBox="0 0 24 24" width="12" height="12"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
-const CHECK_ICON = '<svg viewBox="0 0 24 24" width="12" height="12"><path d="M20 6L9 17l-5-5"/></svg>';
-const REFRESH_ICON = '<svg viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>';
-const EDIT_ICON = '<svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
-const TRASH_ICON = '<svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14z"/></svg>';
-const CLOSE_ICON = '<svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>';
-const UNDO_ICON = '<svg viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>';
-const DOWN_ICON = '<svg viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>';
-const SEARCH_ICON = '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
+const SEND_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>';
+const STOP_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+const COPY_ICON = '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+const CHECK_ICON = '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>';
+const REFRESH_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>';
+const EDIT_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
+const TRASH_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14z"/></svg>';
+const CLOSE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+const UNDO_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>';
+const DOWN_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>';
+const SEARCH_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
 
 const CHAT_LEX = {
   ru: {
     stop: 'Остановить',
     partial: 'остановлено',
+    truncated: 'обрезано лимитом',
     busy_other: 'Идёт генерация в другом чате',
+    busy_here: 'Дождитесь окончания генерации',
     retry: 'Повторить',
     dismiss: 'Скрыть',
     regenerate: 'Сгенерировать заново',
@@ -42,8 +46,8 @@ const CHAT_LEX = {
     delete_message: 'Удалить сообщение',
     copy_message: 'Копировать сообщение',
     message_copied: 'Сообщение скопировано',
-    confirm_delete_message: 'Удалить это сообщение?',
     search_chats: 'Поиск по чатам...',
+    clear_search: 'Очистить поиск',
     no_chats_found: 'Ничего не найдено',
     undo: 'Отменить последнее действие',
     chat_deleted: 'Чат удалён',
@@ -57,6 +61,7 @@ const CHAT_LEX = {
     storage_full: 'Хранилище переполнено — новые сообщения не сохраняются',
     storage_unavailable: 'Хранилище недоступно — история не сохранится после закрытия',
     storage_recovered: 'История была повреждена и восстановлена из резервной копии',
+    storage_lost: 'Историю чатов прочитать не удалось — исходные данные сохранены в резервную копию',
     starters_title: 'С чего начнём?',
     starter_1: 'Объясни квантовую запутанность простыми словами',
     starter_2: 'Напиши функцию debounce на TypeScript с типами',
@@ -64,16 +69,19 @@ const CHAT_LEX = {
     starter_4: 'Сделай ревью кода и найди скрытые баги',
     answer_ready: 'Ответ получен',
     generation_stopped: 'Генерация остановлена',
-    scroll_bottom: 'К最新消息',
+    scroll_bottom: 'К последним сообщениям',
     rename_chat: 'Переименовать чат',
-    tokens: 'токенов',
+    tokens: 'Токены',
     api_missing: 'Не удалось загрузить сетевой модуль',
+    auth_required: 'Подключите аккаунт Pollinations',
     edited_hint: 'Сообщение возвращено в поле ввода'
   },
   en: {
     stop: 'Stop',
     partial: 'stopped',
+    truncated: 'truncated by limit',
     busy_other: 'Another chat is generating a reply',
+    busy_here: 'Wait for the generation to finish',
     retry: 'Retry',
     dismiss: 'Dismiss',
     regenerate: 'Regenerate',
@@ -81,8 +89,8 @@ const CHAT_LEX = {
     delete_message: 'Delete message',
     copy_message: 'Copy message',
     message_copied: 'Message copied',
-    confirm_delete_message: 'Delete this message?',
     search_chats: 'Search chats...',
+    clear_search: 'Clear search',
     no_chats_found: 'Nothing found',
     undo: 'Undo last action',
     chat_deleted: 'Chat deleted',
@@ -96,6 +104,7 @@ const CHAT_LEX = {
     storage_full: 'Storage is full — new messages are not being saved',
     storage_unavailable: 'Storage unavailable — history will not persist',
     storage_recovered: 'History was corrupted and restored from a backup',
+    storage_lost: 'Chat history could not be read — the raw data was kept as a backup',
     starters_title: 'Where shall we start?',
     starter_1: 'Explain quantum entanglement in simple words',
     starter_2: 'Write a typed debounce function in TypeScript',
@@ -105,8 +114,9 @@ const CHAT_LEX = {
     generation_stopped: 'Generation stopped',
     scroll_bottom: 'Latest messages',
     rename_chat: 'Rename chat',
-    tokens: 'tokens',
+    tokens: 'Tokens',
     api_missing: 'Failed to load the network module',
+    auth_required: 'Please connect your Pollinations account',
     edited_hint: 'Message moved back to the composer'
   }
 };
@@ -123,11 +133,13 @@ let chatFilter = '';
 let chatStorageOk = true;
 let chatQuotaWarned = false;
 let chatMarkdownReady = false;
+let chatPlainCode = false;
 let chatApiPromise = null;
 let chatRemotePending = null;
-let chatLastLang = 'ru';
 let chatSearchInput = null;
 let chatSearchWrap = null;
+let chatSearchClear = null;
+let chatSearchTimer = null;
 let chatUndoButton = null;
 let chatScrollButton = null;
 let chatLiveRegion = null;
@@ -139,8 +151,16 @@ function ct(key) {
   return CHAT_LEX[l][key] || key;
 }
 
+function chatLocale() {
+  return typeof currentLang !== 'undefined' && currentLang === 'en' ? 'en-US' : 'ru-RU';
+}
+
 function chatNotify(message, isError) {
   if (typeof showToast === 'function') showToast(message, !!isError);
+}
+
+function chatNotifyBusy(chatId) {
+  chatNotify(activeGeneration && activeGeneration.chatId === chatId ? ct('busy_here') : ct('busy_other'), true);
 }
 
 function chatUid(prefix) {
@@ -153,10 +173,14 @@ function chatEsc(value) {
   });
 }
 
+function chatNorm(value) {
+  return String(value == null ? '' : value).toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
+}
+
 function chatTime(ts) {
   const date = new Date(ts || Date.now());
   if (isNaN(date.getTime())) return '';
-  const locale = typeof currentLang !== 'undefined' && currentLang === 'en' ? 'en-US' : 'ru-RU';
+  const locale = chatLocale();
   const now = new Date();
   const sameDay = date.toDateString() === now.toDateString();
   try {
@@ -172,6 +196,10 @@ function chatSlug(value) {
   return String(value || 'chat').toLowerCase().replace(/[^a-z0-9а-яё]+/gi, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'chat';
 }
 
+function chatDefaultTitle() {
+  return typeof t === 'function' ? t('new_chat') : 'Chat';
+}
+
 function makeTitle(content) {
   const flat = String(content || '').replace(/\s+/g, ' ').trim();
   return flat.length > 42 ? flat.slice(0, 42) + '…' : flat;
@@ -179,6 +207,10 @@ function makeTitle(content) {
 
 function modelLabel(id) {
   if (!id) return '';
+  if (typeof findModelByAnyId === 'function') {
+    const matched = findModelByAnyId(id);
+    if (matched) return matched.name;
+  }
   if (typeof modelsCatalog !== 'undefined' && Array.isArray(modelsCatalog)) {
     const found = modelsCatalog.find(function (m) { return m.id === id; });
     if (found) return found.name;
@@ -187,13 +219,17 @@ function modelLabel(id) {
 }
 
 function resolveModelId() {
-  const list = typeof modelsCatalog !== 'undefined' && Array.isArray(modelsCatalog) ? modelsCatalog : null;
   const stored = typeof currentSelectedModel === 'string' ? currentSelectedModel : '';
+  if (typeof findModelByAnyId === 'function') {
+    const matched = findModelByAnyId(stored);
+    if (matched) return matched.id;
+  }
+  const list = typeof modelsCatalog !== 'undefined' && Array.isArray(modelsCatalog) ? modelsCatalog : null;
   if (list && list.length) {
     const found = list.find(function (m) { return m.id === stored; });
     return (found || list[0]).id;
   }
-  return stored || 'deepseek';
+  return stored || 'openai';
 }
 
 function inlineFormat(text) {
@@ -228,7 +264,7 @@ function codeRenderer(tokenOrCode, infostring) {
   const language = rawLang.match(/^\S*/)[0];
   let markup = chatEsc(text);
   let cls = '';
-  if (typeof hljs !== 'undefined' && hljs && typeof hljs.getLanguage === 'function') {
+  if (!chatPlainCode && typeof hljs !== 'undefined' && hljs && typeof hljs.getLanguage === 'function') {
     const valid = language && hljs.getLanguage(language) ? language : 'plaintext';
     try {
       markup = hljs.highlight(text, { language: valid, ignoreIllegals: true }).value;
@@ -293,16 +329,19 @@ function setupMarkdown() {
   }
 }
 
-function renderMarkdown(text) {
+function renderMarkdown(text, plainCode) {
   const source = String(text == null ? '' : text);
   setupMarkdown();
   if (!chatMarkdownReady) return fallbackMarkdown(source);
   let html = '';
+  chatPlainCode = !!plainCode;
   try {
     html = marked.parse(source, { async: false });
   } catch (e) {
+    chatPlainCode = false;
     return fallbackMarkdown(source);
   }
+  chatPlainCode = false;
   try {
     return DOMPurify.sanitize(html, {
       ALLOWED_TAGS: ['a', 'b', 'blockquote', 'br', 'button', 'circle', 'code', 'dd', 'del', 'div', 'dl', 'dt', 'em', 'g',
@@ -340,7 +379,8 @@ function normalizeMessages(list) {
       created: typeof item.created === 'number' ? item.created : Date.now(),
       model: typeof item.model === 'string' ? item.model : '',
       usage: item.usage && typeof item.usage === 'object' ? item.usage : null,
-      partial: !!item.partial
+      partial: !!item.partial,
+      finishReason: typeof item.finishReason === 'string' ? item.finishReason : ''
     });
   });
   return out;
@@ -369,6 +409,19 @@ function migrateDoc(parsed) {
   return count ? doc : null;
 }
 
+function parseDoc(raw) {
+  if (!raw) return null;
+  try {
+    return migrateDoc(JSON.parse(raw));
+  } catch (e) {
+    return null;
+  }
+}
+
+function rawGet(key) {
+  try { return localStorage.getItem(key); } catch (e) { return null; }
+}
+
 function backupRaw(raw) {
   try { localStorage.setItem(CHAT_BACKUP_KEY, raw); } catch (e) {}
 }
@@ -381,22 +434,25 @@ function readDoc() {
     chatStorageOk = false;
     return freshDoc();
   }
-  if (!raw) return freshDoc();
-  let parsed = null;
-  try {
-    parsed = JSON.parse(raw);
-  } catch (e) {
-    backupRaw(raw);
-    chatNotify(ct('storage_recovered'), true);
+  const backup = rawGet(CHAT_BACKUP_KEY);
+  if (!raw) {
+    const restored = parseDoc(backup);
+    if (restored) {
+      chatNotify(ct('storage_recovered'), true);
+      return restored;
+    }
     return freshDoc();
   }
-  const doc = migrateDoc(parsed);
-  if (!doc) {
-    backupRaw(raw);
+  const doc = parseDoc(raw);
+  if (doc) return doc;
+  const restored = parseDoc(backup);
+  if (restored) {
     chatNotify(ct('storage_recovered'), true);
-    return freshDoc();
+    return restored;
   }
-  return doc;
+  backupRaw(raw);
+  chatNotify(ct('storage_lost'), true);
+  return freshDoc();
 }
 
 function persistChats() {
@@ -410,6 +466,7 @@ function persistChats() {
     try {
       localStorage.removeItem(CHAT_BACKUP_KEY);
       localStorage.setItem(CHAT_KEY, payload);
+      localStorage.setItem(CHAT_CURRENT_KEY, currentChatId || '');
       return true;
     } catch (e2) {}
     if (!chatQuotaWarned) {
@@ -418,6 +475,38 @@ function persistChats() {
     }
     return false;
   }
+}
+
+function mergeDocs(local, remote) {
+  const merged = freshDoc();
+  const ids = {};
+  Object.keys(local.chats).forEach(function (id) { ids[id] = true; });
+  Object.keys(remote.chats).forEach(function (id) { ids[id] = true; });
+  Object.keys(ids).forEach(function (id) {
+    const a = local.chats[id];
+    const b = remote.chats[id];
+    if (!a) { merged.chats[id] = b; return; }
+    if (!b) { merged.chats[id] = a; return; }
+    const seen = {};
+    const messages = [];
+    a.messages.concat(b.messages).forEach(function (m) {
+      const key = m.id || (m.role + '|' + m.created + '|' + m.content.slice(0, 48));
+      if (seen[key]) return;
+      seen[key] = true;
+      messages.push(m);
+    });
+    messages.sort(function (x, y) { return (x.created || 0) - (y.created || 0); });
+    const newer = (b.updated || 0) > (a.updated || 0) ? b : a;
+    merged.chats[id] = {
+      id: id,
+      title: newer.title,
+      autoTitle: newer.autoTitle,
+      messages: messages,
+      created: Math.min(a.created || Date.now(), b.created || Date.now()),
+      updated: Math.max(a.updated || 0, b.updated || 0)
+    };
+  });
+  return merged;
 }
 
 function currentChat() {
@@ -445,7 +534,8 @@ function addMessage(chatId, role, content, meta) {
     created: Date.now(),
     model: meta && meta.model ? meta.model : '',
     usage: meta && meta.usage ? meta.usage : null,
-    partial: !!(meta && meta.partial)
+    partial: !!(meta && meta.partial),
+    finishReason: meta && meta.finishReason ? meta.finishReason : ''
   };
   chat.messages.push(message);
   chat.updated = Date.now();
@@ -508,6 +598,13 @@ function buildMeta(message) {
     badge.style.color = 'var(--warning)';
     badge.textContent = ct('partial');
     meta.appendChild(badge);
+  }
+  if (message.finishReason === 'length') {
+    const limit = document.createElement('span');
+    limit.className = 'model-tag';
+    limit.style.color = 'var(--warning)';
+    limit.textContent = ct('truncated');
+    meta.appendChild(limit);
   }
   const time = document.createElement('span');
   time.textContent = chatTime(message.created);
@@ -655,7 +752,8 @@ function scrollToBottom(smooth) {
 
 function updateScrollButton() {
   if (!chatScrollButton) return;
-  const hasContent = chatMessages().length > 0;
+  const streaming = !!activeGeneration && activeGeneration.chatId === currentChatId && !!activeGeneration.content;
+  const hasContent = chatMessages().length > 0 || streaming;
   chatScrollButton.style.display = !chatPinned && hasContent ? 'flex' : 'none';
 }
 
@@ -685,9 +783,33 @@ function syncComposer() {
   chatSendButton.setAttribute('aria-label', label);
 }
 
-function paintMessage(body, text) {
+function chatAnchor() {
+  return typingIndicator && typingIndicator.parentNode === chatContainer ? typingIndicator : null;
+}
+
+function appendToChat(el) {
+  if (!chatContainer) return;
+  const anchor = chatAnchor();
+  if (anchor) chatContainer.insertBefore(el, anchor);
+  else chatContainer.appendChild(el);
+}
+
+function selectionInside(node) {
+  if (!node || typeof window.getSelection !== 'function') return false;
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed || !sel.rangeCount) return false;
+  const anchor = sel.anchorNode;
+  if (!anchor) return false;
+  return node.contains(anchor.nodeType === 1 ? anchor : anchor.parentNode);
+}
+
+function streamPaintInterval(length) {
+  return Math.min(STREAM_PAINT_MAX, STREAM_PAINT_INTERVAL + Math.floor(length / 4000) * 40);
+}
+
+function paintMessage(body, text, plainCode) {
   if (!body) return;
-  body.innerHTML = renderMarkdown(text);
+  body.innerHTML = renderMarkdown(text, plainCode);
 }
 
 function ensureStreamBubble(gen) {
@@ -698,39 +820,40 @@ function ensureStreamBubble(gen) {
   const body = document.createElement('div');
   body.className = 'msg-body';
   el.appendChild(body);
-  chatContainer.insertBefore(el, typingIndicator);
+  appendToChat(el);
   gen.messageEl = el;
   gen.bodyEl = body;
-  paintMessage(body, gen.content);
+  paintMessage(body, gen.content, true);
   return body;
 }
 
 function removeStreamBubble(gen) {
-  if (gen && gen.messageEl && gen.messageEl.parentNode) gen.messageEl.parentNode.removeChild(gen.messageEl);
-  if (gen) {
-    gen.messageEl = null;
-    gen.bodyEl = null;
-  }
+  if (!gen) return;
+  if (gen.paintTimer) { clearTimeout(gen.paintTimer); gen.paintTimer = null; }
+  if (gen.messageEl && gen.messageEl.parentNode) gen.messageEl.parentNode.removeChild(gen.messageEl);
+  gen.messageEl = null;
+  gen.bodyEl = null;
 }
 
 function queueStreamPaint(gen) {
-  if (gen.paintQueued) return;
-  gen.paintQueued = true;
-  requestAnimationFrame(function () {
-    gen.paintQueued = false;
+  if (gen.paintTimer) return;
+  const interval = streamPaintInterval(gen.content.length);
+  const wait = Math.max(16, interval - (Date.now() - gen.lastPaint));
+  gen.paintTimer = setTimeout(function () {
+    gen.paintTimer = null;
     if (gen !== activeGeneration) return;
-    const now = Date.now();
-    if (now - gen.lastPaint < STREAM_PAINT_INTERVAL) {
+    const body = ensureStreamBubble(gen);
+    if (!body) return;
+    if (selectionInside(body)) {
+      gen.lastPaint = Date.now();
       queueStreamPaint(gen);
       return;
     }
-    gen.lastPaint = now;
-    const body = ensureStreamBubble(gen);
-    if (!body) return;
-    paintMessage(body, gen.content);
+    gen.lastPaint = Date.now();
+    paintMessage(body, gen.content, true);
     syncTyping();
     if (chatPinned && gen.chatId === currentChatId) scrollToBottom(false);
-  });
+  }, wait);
 }
 
 function renderChatMessages(options) {
@@ -744,14 +867,14 @@ function renderChatMessages(options) {
   const messages = chatMessages();
   const streaming = !!activeGeneration && activeGeneration.chatId === currentChatId;
   if (!messages.length && !streaming) {
-    chatContainer.insertBefore(buildWelcome(), typingIndicator);
+    appendToChat(buildWelcome());
   } else {
     messages.forEach(function (message) {
-      chatContainer.insertBefore(buildMessageElement(message), typingIndicator);
+      appendToChat(buildMessageElement(message));
     });
   }
   const failure = chatFailures[currentChatId];
-  if (failure) chatContainer.insertBefore(buildErrorBlock(failure), typingIndicator);
+  if (failure) appendToChat(buildErrorBlock(failure));
   if (streaming) {
     activeGeneration.messageEl = null;
     activeGeneration.bodyEl = null;
@@ -767,12 +890,13 @@ function renderSidebar() {
   if (!sidebarChats) return;
   const touchUi = window.matchMedia && window.matchMedia('(hover: none)').matches;
   sidebarChats.innerHTML = '';
+  const query = chatNorm(chatFilter);
   const ids = sortedChatIds().filter(function (id) {
-    if (!chatFilter) return true;
+    if (!query) return true;
     const chat = chatDoc.chats[id];
-    const title = (chat.title || (typeof t === 'function' ? t('new_chat') : '')).toLowerCase();
-    if (title.indexOf(chatFilter) !== -1) return true;
-    return chat.messages.some(function (m) { return m.content.toLowerCase().indexOf(chatFilter) !== -1; });
+    const title = chatNorm(chat.title || chatDefaultTitle());
+    if (title.indexOf(query) !== -1) return true;
+    return chat.messages.some(function (m) { return chatNorm(m.content).indexOf(query) !== -1; });
   });
 
   if (!ids.length) {
@@ -807,7 +931,7 @@ function renderSidebar() {
 
     const title = document.createElement('div');
     title.className = 'chat-item-title';
-    title.textContent = chat.title || (typeof t === 'function' ? t('new_chat') : 'Chat');
+    title.textContent = chat.title || chatDefaultTitle();
     wrap.appendChild(title);
 
     const time = document.createElement('div');
@@ -855,6 +979,7 @@ function startRename(chatId, item, wrap, titleEl) {
   input.type = 'text';
   input.value = chat.title || '';
   input.maxLength = 80;
+  input.setAttribute('aria-label', ct('rename_chat'));
   input.style.width = '100%';
   input.style.background = 'var(--bg-card)';
   input.style.border = '1px solid var(--accent-blue)';
@@ -875,13 +1000,13 @@ function startRename(chatId, item, wrap, titleEl) {
     closed = true;
     chatRenameState = null;
     if (commit) {
-      const value = input.value.replace(/\s+/g, ' ').trim();
+      const value = input.value.replace(/\s+/g, ' ').trim().slice(0, 80);
       chat.title = value;
       chat.autoTitle = !value;
-      chat.updated = chat.updated || Date.now();
       persistChats();
     }
-    renderSidebar();
+    titleEl.textContent = chat.title || chatDefaultTitle();
+    if (input.parentNode === wrap) wrap.replaceChild(titleEl, input);
   }
 
   input.addEventListener('click', function (e) { e.stopPropagation(); });
@@ -942,6 +1067,7 @@ function createNewChat(save = true) {
     created: Date.now(),
     updated: Date.now()
   };
+  if (!currentChatId) currentChatId = id;
   if (save) {
     currentChatId = id;
     chatPinned = true;
@@ -972,7 +1098,6 @@ function switchChat(chatId) {
 function deleteChat(chatId) {
   const chat = chatDoc.chats[chatId];
   if (!chat) return;
-  if (!confirm(typeof t === 'function' ? t('confirm_delete_chat') : 'Delete this chat?')) return;
   if (activeGeneration && activeGeneration.chatId === chatId) stopGeneration();
   const snapshot = JSON.parse(JSON.stringify(chat));
   delete chatDoc.chats[chatId];
@@ -1012,11 +1137,12 @@ function saveChat() {
     chatNotify(ct('export_empty'), true);
     return;
   }
-  const title = chat.title || (typeof t === 'function' ? t('new_chat') : 'Chat');
+  const title = chat.title || chatDefaultTitle();
+  const locale = chatLocale();
   const lines = ['# ' + title, '', new Date().toISOString(), ''];
   chat.messages.forEach(function (m) {
     const head = m.role === 'user' ? '## User' : '## ' + (modelLabel(m.model) || 'Assistant');
-    lines.push(head + ' · ' + new Date(m.created).toLocaleString(), '', m.content, '');
+    lines.push(head + ' · ' + new Date(m.created).toLocaleString(locale), '', m.content, '');
   });
   const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
   const url = URL.createObjectURL(blob);
@@ -1038,6 +1164,7 @@ async function writeClipboard(text) {
       return true;
     }
   } catch (e) {}
+  const previous = document.activeElement;
   try {
     const ta = document.createElement('textarea');
     ta.value = text;
@@ -1049,8 +1176,10 @@ async function writeClipboard(text) {
     ta.select();
     const ok = document.execCommand('copy');
     ta.remove();
+    if (previous && previous.isConnected && typeof previous.focus === 'function') previous.focus();
     return ok;
   } catch (e) {
+    if (previous && previous.isConnected && typeof previous.focus === 'function') previous.focus();
     return false;
   }
 }
@@ -1080,7 +1209,10 @@ async function copyMessage(message) {
 function deleteMessage(messageId) {
   const chat = currentChat();
   if (!chat) return;
-  if (!confirm(ct('confirm_delete_message'))) return;
+  if (activeGeneration && activeGeneration.chatId === currentChatId) {
+    chatNotifyBusy(currentChatId);
+    return;
+  }
   const snapshot = chat.messages.slice();
   chat.messages = chat.messages.filter(function (m) { return m.id !== messageId; });
   chat.updated = Date.now();
@@ -1095,7 +1227,7 @@ function editMessage(messageId) {
   const chat = currentChat();
   if (!chat || !userInput) return;
   if (activeGeneration) {
-    chatNotify(ct('busy_other'), true);
+    chatNotifyBusy(currentChatId);
     return;
   }
   const index = chat.messages.findIndex(function (m) { return m.id === messageId; });
@@ -1119,7 +1251,7 @@ function regenerateMessage(messageId) {
   const chat = currentChat();
   if (!chat) return;
   if (activeGeneration) {
-    chatNotify(ct('busy_other'), true);
+    chatNotifyBusy(currentChatId);
     return;
   }
   const index = chat.messages.findIndex(function (m) { return m.id === messageId; });
@@ -1137,6 +1269,10 @@ function regenerateMessage(messageId) {
 function retryTurn(chatId) {
   const failure = chatFailures[chatId];
   if (!failure) return;
+  if (activeGeneration) {
+    chatNotifyBusy(chatId);
+    return;
+  }
   delete chatFailures[chatId];
   renderChatMessages({ forceBottom: true });
   runTurn(chatId, failure.context);
@@ -1166,7 +1302,11 @@ function ensureApi() {
 }
 
 function announce(text) {
-  if (chatLiveRegion) chatLiveRegion.textContent = text;
+  if (!chatLiveRegion) return;
+  chatLiveRegion.textContent = '';
+  setTimeout(function () {
+    if (chatLiveRegion) chatLiveRegion.textContent = text;
+  }, 60);
 }
 
 function stopGeneration() {
@@ -1174,28 +1314,27 @@ function stopGeneration() {
   try { activeGeneration.controller.abort(); } catch (e) {}
 }
 
+function finishGeneration(gen) {
+  removeStreamBubble(gen);
+  if (activeGeneration === gen) activeGeneration = null;
+  persistChats();
+  renderSidebar();
+  if (gen.chatId === currentChatId) renderChatMessages();
+  syncTyping();
+  syncComposer();
+  if (chatRemotePending) {
+    const pending = chatRemotePending;
+    chatRemotePending = null;
+    applyRemoteDoc(pending.raw);
+  }
+}
+
 async function runTurn(chatId, context) {
   if (activeGeneration) {
-    chatNotify(ct('busy_other'), true);
+    chatNotifyBusy(chatId);
     return;
   }
   if (!context || !context.length || !chatDoc.chats[chatId]) return;
-
-  let API = null;
-  try {
-    API = await ensureApi();
-  } catch (e) {
-    chatFailures[chatId] = { chatId: chatId, text: ct('api_missing'), context: context };
-    if (chatId === currentChatId) renderChatMessages({ forceBottom: true });
-    chatNotify(ct('api_missing'), true);
-    return;
-  }
-
-  if (!API.hasToken()) {
-    chatNotify(typeof t === 'function' ? t('toast_auth_required') : 'Connect your account', true);
-    if (typeof openSettings === 'function') openSettings();
-    return;
-  }
 
   const gen = {
     chatId: chatId,
@@ -1204,22 +1343,46 @@ async function runTurn(chatId, context) {
     model: resolveModelId(),
     messageEl: null,
     bodyEl: null,
-    paintQueued: false,
+    paintTimer: null,
     lastPaint: 0,
     usage: null
   };
   activeGeneration = gen;
   delete chatFailures[chatId];
-  chatPinned = chatId === currentChatId ? isNearBottom() || true : chatPinned;
+  if (chatId === currentChatId) chatPinned = true;
   syncComposer();
   syncTyping();
   if (chatId === currentChatId) renderChatMessages({ forceBottom: true });
+
+  let API = null;
+  try {
+    API = await ensureApi();
+  } catch (e) {
+    chatFailures[chatId] = { chatId: chatId, text: ct('api_missing'), context: context, kind: 'api' };
+    finishGeneration(gen);
+    chatNotify(ct('api_missing'), true);
+    return;
+  }
+
+  if (gen.controller.signal.aborted) {
+    finishGeneration(gen);
+    chatNotify(ct('generation_stopped'));
+    return;
+  }
+
+  if (!API.hasToken()) {
+    const text = typeof t === 'function' ? t('toast_auth_required') : ct('auth_required');
+    chatFailures[chatId] = { chatId: chatId, text: text, context: context, kind: 'auth' };
+    finishGeneration(gen);
+    chatNotify(text, true);
+    if (typeof openSettings === 'function') openSettings();
+    return;
+  }
 
   try {
     const result = await API.chatStream({
       model: gen.model,
       messages: context,
-      temperature: 0.7,
       signal: gen.controller.signal,
       onDelta: function (piece, full) {
         gen.content = full;
@@ -1229,33 +1392,26 @@ async function runTurn(chatId, context) {
     });
     gen.content = result.content || gen.content;
     gen.usage = result.usage || null;
-    addMessage(chatId, 'assistant', gen.content, { model: result.model || gen.model, usage: gen.usage });
+    addMessage(chatId, 'assistant', gen.content, {
+      model: result.model || gen.model,
+      usage: gen.usage,
+      finishReason: result.finishReason || ''
+    });
     announce(ct('answer_ready'));
   } catch (err) {
     if (API.isAbort(err)) {
       if (gen.content.trim()) {
         addMessage(chatId, 'assistant', gen.content, { model: gen.model, partial: true });
-        chatNotify(ct('generation_stopped'));
       }
+      chatNotify(ct('generation_stopped'));
     } else {
       const text = API.describe(err);
-      chatFailures[chatId] = { chatId: chatId, text: text, context: context };
+      chatFailures[chatId] = { chatId: chatId, text: text, context: context, kind: 'api' };
       chatNotify(text, true);
       announce(text);
     }
   } finally {
-    removeStreamBubble(gen);
-    activeGeneration = null;
-    persistChats();
-    renderSidebar();
-    if (chatId === currentChatId) renderChatMessages();
-    syncTyping();
-    syncComposer();
-    if (chatRemotePending) {
-      const pending = chatRemotePending;
-      chatRemotePending = null;
-      applyRemoteDoc(pending);
-    }
+    finishGeneration(gen);
   }
 }
 
@@ -1264,11 +1420,12 @@ async function sendMessage() {
   const text = userInput.value.trim();
   if (!text) return;
   if (activeGeneration) {
-    chatNotify(ct('busy_other'), true);
+    chatNotifyBusy(currentChatId);
     return;
   }
-  if (!currentChat()) createNewChat(false);
+  if (!currentChat()) currentChatId = createNewChat(false);
   const chatId = currentChatId;
+  if (!chatDoc.chats[chatId]) return;
   userInput.value = '';
   userInput.style.height = '';
   addMessage(chatId, 'user', text, {});
@@ -1283,17 +1440,22 @@ async function sendMessage() {
 function appendMessageToUI(role, content, save = true) {
   if (!chatContainer) return;
   if (save) {
-    if (!currentChat()) createNewChat(false);
+    if (!currentChat()) currentChatId = createNewChat(false);
+    if (!currentChatId) return;
     addMessage(currentChatId, role, content, {});
     renderSidebar();
     renderChatMessages({ forceBottom: true });
     return;
   }
   const el = buildMessageElement({ id: '', role: role, content: content, created: Date.now() });
-  chatContainer.insertBefore(el, typingIndicator);
+  appendToChat(el);
 }
 
 function applyRemoteDoc(raw) {
+  if (!raw) {
+    persistChats();
+    return;
+  }
   let parsed = null;
   try {
     parsed = JSON.parse(raw);
@@ -1302,9 +1464,10 @@ function applyRemoteDoc(raw) {
   }
   const doc = migrateDoc(parsed);
   if (!doc) return;
-  chatDoc = doc;
+  chatDoc = mergeDocs(chatDoc, doc);
   if (!chatDoc.chats[currentChatId]) currentChatId = sortedChatIds()[0] || null;
-  if (!currentChatId) createNewChat(false);
+  if (!currentChatId) currentChatId = createNewChat(false);
+  persistChats();
   renderSidebar();
   renderChatMessages();
   syncComposer();
@@ -1316,6 +1479,21 @@ function anyModalOpen() {
     const el = document.getElementById(id);
     return el && el.style.display === 'flex';
   });
+}
+
+function syncSearchClear() {
+  if (!chatSearchClear || !chatSearchInput) return;
+  chatSearchClear.style.display = chatSearchInput.value ? 'inline-flex' : 'none';
+}
+
+function clearChatSearch() {
+  if (!chatSearchInput) return;
+  chatSearchInput.value = '';
+  chatFilter = '';
+  if (chatSearchTimer) { clearTimeout(chatSearchTimer); chatSearchTimer = null; }
+  syncSearchClear();
+  renderSidebar();
+  chatSearchInput.focus();
 }
 
 function buildChrome() {
@@ -1344,11 +1522,37 @@ function buildChrome() {
     chatSearchInput.type = 'text';
     chatSearchInput.placeholder = ct('search_chats');
     chatSearchInput.setAttribute('aria-label', ct('search_chats'));
+    chatSearchInput.setAttribute('autocomplete', 'off');
+    chatSearchInput.setAttribute('spellcheck', 'false');
     chatSearchInput.addEventListener('input', function () {
-      chatFilter = chatSearchInput.value.toLowerCase().trim();
-      renderSidebar();
+      syncSearchClear();
+      if (chatSearchTimer) clearTimeout(chatSearchTimer);
+      chatSearchTimer = setTimeout(function () {
+        chatSearchTimer = null;
+        chatFilter = chatSearchInput.value;
+        renderSidebar();
+      }, CHAT_SEARCH_DEBOUNCE);
+    });
+    chatSearchInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && chatSearchInput.value) {
+        e.preventDefault();
+        e.stopPropagation();
+        clearChatSearch();
+      }
     });
     chatSearchWrap.appendChild(chatSearchInput);
+
+    chatSearchClear = document.createElement('button');
+    chatSearchClear.type = 'button';
+    chatSearchClear.className = 'copy-btn';
+    chatSearchClear.style.display = 'none';
+    chatSearchClear.style.flexShrink = '0';
+    chatSearchClear.title = ct('clear_search');
+    chatSearchClear.setAttribute('aria-label', ct('clear_search'));
+    chatSearchClear.innerHTML = CLOSE_ICON;
+    chatSearchClear.addEventListener('click', clearChatSearch);
+    chatSearchWrap.appendChild(chatSearchClear);
+
     chatSidebarEl.insertBefore(chatSearchWrap, sidebarChats);
 
     const header = chatSidebarEl.querySelector('.sidebar-header');
@@ -1419,6 +1623,10 @@ function refreshLocalizedChrome() {
     chatSearchInput.placeholder = ct('search_chats');
     chatSearchInput.setAttribute('aria-label', ct('search_chats'));
   }
+  if (chatSearchClear) {
+    chatSearchClear.title = ct('clear_search');
+    chatSearchClear.setAttribute('aria-label', ct('clear_search'));
+  }
   if (chatUndoButton) {
     chatUndoButton.title = ct('undo');
     chatUndoButton.setAttribute('aria-label', ct('undo'));
@@ -1439,13 +1647,13 @@ function initChat() {
     createNewChat(false);
     currentChatId = sortedChatIds()[0];
   } else {
-    let stored = null;
-    try { stored = localStorage.getItem(CHAT_CURRENT_KEY); } catch (e) {}
+    const stored = rawGet(CHAT_CURRENT_KEY);
     currentChatId = stored && chatDoc.chats[stored] ? stored : sortedChatIds()[0];
   }
   buildChrome();
-  chatLastLang = typeof currentLang !== 'undefined' ? currentLang : 'ru';
   persistChats();
+  const hasHistory = Object.keys(chatDoc.chats).some(function (id) { return chatDoc.chats[id].messages.length; });
+  if (hasHistory) backupRaw(JSON.stringify(chatDoc));
   renderSidebar();
   renderChatMessages({ forceBottom: true });
   syncComposer();
@@ -1473,13 +1681,14 @@ document.addEventListener('keydown', function (e) {
   const target = e.target;
   const typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
   if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z') && !typing) {
-    if (chatUndo) {
+    if (chatUndo && !anyModalOpen()) {
       e.preventDefault();
       performUndo();
     }
     return;
   }
   if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'o' || e.key === 'O')) {
+    if (anyModalOpen()) return;
     e.preventDefault();
     createNewChat();
     return;
@@ -1488,12 +1697,23 @@ document.addEventListener('keydown', function (e) {
 });
 
 window.addEventListener('storage', function (e) {
-  if (e.key !== CHAT_KEY || !e.newValue) return;
+  if (e.key !== null && e.key !== CHAT_KEY) return;
+  const raw = e.key === null ? null : e.newValue;
   if (activeGeneration) {
-    chatRemotePending = e.newValue;
+    chatRemotePending = { raw: raw };
     return;
   }
-  applyRemoteDoc(e.newValue);
+  applyRemoteDoc(raw);
+});
+
+window.addEventListener('nikita:langchange', refreshLocalizedChrome);
+
+window.addEventListener('nikita:authorized', function () {
+  const failure = currentChatId ? chatFailures[currentChatId] : null;
+  if (!failure || failure.kind !== 'auth' || activeGeneration) return;
+  delete chatFailures[currentChatId];
+  renderChatMessages({ forceBottom: true });
+  runTurn(failure.chatId, failure.context);
 });
 
 window.addEventListener('beforeunload', function (e) {
@@ -1501,19 +1721,6 @@ window.addEventListener('beforeunload', function (e) {
   e.preventDefault();
   e.returnValue = '';
 });
-
-if (typeof MutationObserver !== 'undefined') {
-  const langObserver = new MutationObserver(function () {
-    const lang = typeof currentLang !== 'undefined' ? currentLang : 'ru';
-    if (lang === chatLastLang) return;
-    chatLastLang = lang;
-    refreshLocalizedChrome();
-    renderSidebar();
-    renderChatMessages();
-    syncComposer();
-  });
-  langObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-}
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initChat, { once: true });
 else initChat();
