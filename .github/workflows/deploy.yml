@@ -71,12 +71,12 @@ jobs:
           css_dir = dist / 'static' / 'css'
           order = [
               ('themes.css', 'tokens'),
-              ('layout.css', 'layout'),
               ('components.css', 'components'),
+              ('layout.css', 'layout'),
               ('models.css', 'features.models'),
               ('studio.css', 'features.studio'),
           ]
-          parts = ['@layer tokens, layout, components, features;']
+          parts = ['@layer tokens, base, components, layout, features;']
           for name, layer in order:
               source = css_dir / name
               if not source.is_file():
@@ -85,6 +85,12 @@ jobs:
               if '@import' in body:
                   sys.exit('Unexpected @import inside ' + name)
               parts.append('@layer ' + layer + ' {\n' + body + '\n}')
+          entry = (css_dir / 'style.css').read_text(encoding='utf-8')
+          inline = re.sub(r'^@layer[^;{]*;[ \t]*\n?', '', entry, flags=re.M)
+          inline = re.sub(r'^@import[^\n]*\n?', '', inline, flags=re.M).strip()
+          if not inline:
+              sys.exit('style.css: inline reference blocks not found')
+          parts.append(inline)
           bundle = '\n\n'.join(parts) + '\n'
           (css_dir / 'style.css').write_text(bundle, encoding='utf-8')
           report.append('CSS bundled: ' + str(len(bundle.encode('utf-8'))) + ' bytes, 1 request')
@@ -191,6 +197,9 @@ jobs:
               if not (dist / name).is_file():
                   errors.append('Missing published file: ' + name)
 
+          if (dist / 'generate-assets.html').exists():
+              errors.append('generate-assets.html must not be published')
+
           html = (dist / 'index.html').read_text(encoding='utf-8')
           for ref in re.findall(r'(?:src|href)="([^"]+)"', html):
               if re.match(r'^(https?:|//|#|mailto:|data:|/)', ref):
@@ -201,8 +210,11 @@ jobs:
           css = (dist / 'static' / 'css' / 'style.css').read_text(encoding='utf-8')
           if '@import' in css:
               errors.append('Bundled style.css still contains @import')
-          if not css.lstrip().startswith('@layer tokens, layout, components, features;'):
+          if not css.lstrip().startswith('@layer tokens, base, components, layout, features;'):
               errors.append('Bundled style.css does not declare the layer order first')
+          for marker in ('body:has(.modal[open])', '.display { font-size: clamp', '.wrap { max-width', '.ic { width: 20px'):
+              if marker not in css:
+                  errors.append('Bundled style.css missing reference block: ' + marker)
 
           if errors:
               for message in errors:

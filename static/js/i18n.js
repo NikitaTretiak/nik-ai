@@ -11,6 +11,7 @@ const translations = {
     chats: 'Чаты',
     delete_chat: 'Удалить чат',
     typing: 'Печатает',
+    loading: 'Загрузка…',
     welcome_msg: 'Добро пожаловать в **Nikita AI Hub** — вашу персональную студию передового искусственного интеллекта. Выберите модель и начните работу.',
     input_placeholder: 'Введите сообщение...',
     send: 'Отправить',
@@ -34,11 +35,11 @@ const translations = {
     studio_model_explorer_title: 'Графические нейросети',
     search_models_placeholder: 'Поиск модели или провайдера...',
     cat_all: 'Все',
-    cat_flagship: '👑 Флагманы',
-    cat_reasoning: '🧠 Рассуждения',
-    cat_fast: '⚡ Быстрые',
-    cat_code: '💻 Кодинг',
-    cat_community: '🦈 Sharktide & Community',
+    cat_flagship: 'Флагманы',
+    cat_reasoning: 'Рассуждения',
+    cat_fast: 'Быстрые',
+    cat_code: 'Кодинг',
+    cat_community: 'Sharktide & Community',
     auth_status_disconnected: 'Вы не подключены',
     auth_status_connected: 'Вы подключены',
     modal_login: 'Войти через Pollinations',
@@ -48,11 +49,8 @@ const translations = {
     modal_close: 'Закрыть',
     source_code: 'Исходный код (AGPL-3.0)',
     theme_label: 'Тема оформления:',
-    theme_nikita: '🌌 Nikita Dark',
-    theme_ocean: '🦈 Midnight Ocean',
-    theme_cyberpunk: '⚡ Cyberpunk Neon',
-    theme_oled: '🖤 OLED Black',
-    theme_light: '☀️ Clean Light',
+    theme_light: 'Светлая',
+    theme_dark: 'Тёмная',
     toast_theme_updated: 'Тема обновлена',
     toast_security_error: 'Ошибка безопасности: сессия входа не подтверждена',
     toast_connecting: 'Подключение...',
@@ -73,9 +71,9 @@ const translations = {
     toast_request_error: 'Ошибка запроса',
     empty_response: 'Пустой ответ от модели',
     error_prefix: 'Ошибка: ',
-    lang_switched: 'Язык изменён на русский 🇷🇺',
-    lang_label_ru: 'RU 🇷🇺',
-    lang_label_en: 'EN 🇬🇧',
+    lang_switched: 'Язык изменён на русский',
+    lang_label_ru: 'RU',
+    lang_label_en: 'EN',
     lang_switch_to_en: 'Switch to English',
     lang_switch_to_ru: 'Переключить на русский',
     storage_quota: 'Хранилище переполнено — изменения не сохраняются',
@@ -133,6 +131,7 @@ const translations = {
     chats: 'Chats',
     delete_chat: 'Delete chat',
     typing: 'Typing',
+    loading: 'Loading…',
     welcome_msg: 'Welcome to **Nikita AI Hub** — your next-generation personal AI studio. Select a model and start chatting.',
     input_placeholder: 'Type a message...',
     send: 'Send',
@@ -156,11 +155,11 @@ const translations = {
     studio_model_explorer_title: 'Image Models',
     search_models_placeholder: 'Search model or provider...',
     cat_all: 'All',
-    cat_flagship: '👑 Flagship',
-    cat_reasoning: '🧠 Reasoning',
-    cat_fast: '⚡ Fast',
-    cat_code: '💻 Coding',
-    cat_community: '🦈 Sharktide & Community',
+    cat_flagship: 'Flagship',
+    cat_reasoning: 'Reasoning',
+    cat_fast: 'Fast',
+    cat_code: 'Coding',
+    cat_community: 'Sharktide & Community',
     auth_status_disconnected: 'Not connected',
     auth_status_connected: 'Connected',
     modal_login: 'Sign in with Pollinations',
@@ -170,11 +169,8 @@ const translations = {
     modal_close: 'Close',
     source_code: 'Source code (AGPL-3.0)',
     theme_label: 'Theme:',
-    theme_nikita: '🌌 Nikita Dark',
-    theme_ocean: '🦈 Midnight Ocean',
-    theme_cyberpunk: '⚡ Cyberpunk Neon',
-    theme_oled: '🖤 OLED Black',
-    theme_light: '☀️ Clean Light',
+    theme_light: 'Light',
+    theme_dark: 'Dark',
     toast_theme_updated: 'Theme updated',
     toast_security_error: 'Security error: sign-in session could not be verified',
     toast_connecting: 'Connecting...',
@@ -195,9 +191,9 @@ const translations = {
     toast_request_error: 'Request error',
     empty_response: 'Empty response from model',
     error_prefix: 'Error: ',
-    lang_switched: 'Language switched to English 🇬🇧',
-    lang_label_ru: 'RU 🇷🇺',
-    lang_label_en: 'EN 🇬🇧',
+    lang_switched: 'Language switched to English',
+    lang_label_ru: 'RU',
+    lang_label_en: 'EN',
     lang_switch_to_en: 'Switch to English',
     lang_switch_to_ru: 'Переключить на русский',
     storage_quota: 'Storage is full — changes are not being saved',
@@ -296,7 +292,8 @@ function storageNotify(error) {
   storageNoticeAt = now;
   const quota = !!error && (error.name === 'QuotaExceededError' || error.name === 'NS_ERROR_DOM_QUOTA_REACHED' || error.code === 22 || error.code === 1014);
   const message = quota ? t('storage_quota') : t('storage_unavailable');
-  if (typeof showToast === 'function') showToast(message, true);
+  if (typeof toast === 'function') toast('error', message);
+  else if (typeof showToast === 'function') showToast(message, true);
   try {
     window.dispatchEvent(new CustomEvent('nikita:storage-error', { detail: { quota: quota, message: message } }));
   } catch (e) {}
@@ -356,7 +353,8 @@ function setLanguage(lang) {
 
 function toggleLanguage() {
   setLanguage(currentLang === 'ru' ? 'en' : 'ru');
-  if (typeof showToast === 'function') showToast(t('lang_switched'));
+  if (typeof toast === 'function') toast('info', t('lang_switched'));
+  else if (typeof showToast === 'function') showToast(t('lang_switched'));
 }
 
 function applyLanguage() {

@@ -59,6 +59,13 @@
   }
 
   function notify(message, isError, action) {
+    if (typeof toast === 'function') {
+      const refAction = action && typeof action.onClick === 'function'
+        ? { label: action.label, fn: action.onClick }
+        : null;
+      toast(isError ? 'error' : (refAction ? 'info' : 'success'), message, '', refAction);
+      return;
+    }
     if (typeof showToast === 'function') showToast(message, !!isError, action || null);
   }
 
@@ -162,12 +169,12 @@
     });
   }
 
-  function makeButton(id, label, handler) {
+  function makeButton(id, label, handler, iconId) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.id = id;
-    btn.className = 'btn-secondary';
-    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span></span>';
+    btn.className = 'btn-secondary btn btn-secondary';
+    btn.innerHTML = '<svg class="ic ic-16" viewBox="0 0 24 24" aria-hidden="true"><use href="#' + (iconId || 'i-download') + '"/></svg><span></span>';
     btn.querySelector('span').textContent = label;
     btn.addEventListener('click', handler);
     return btn;
@@ -212,21 +219,16 @@
       cacheBtn = makeButton('pwa-cache-btn', pt('cache_clear'), function () {
         cacheBtn.disabled = true;
         clearCaches().then(function () { cacheBtn.disabled = false; });
-      });
-      cacheBtn.querySelector('svg').innerHTML = '<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14z"/>';
+      }, 'i-trash');
       modal.insertBefore(cacheBtn, anchor);
     }
 
     if (!iosHint) {
       iosHint = document.createElement('p');
       iosHint.id = 'pwa-ios-hint';
-      Object.assign(iosHint.style, {
-        display: 'none',
-        fontSize: '0.78rem',
-        color: 'var(--text-secondary)',
-        margin: '4px 0',
-        lineHeight: '1.4'
-      });
+      iosHint.className = 'caption';
+      iosHint.style.display = 'none';
+      iosHint.style.margin = 'var(--sp-1) 0';
       modal.insertBefore(iosHint, anchor);
     }
 

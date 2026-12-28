@@ -4,9 +4,6 @@ const settingsModal = document.getElementById('settings-modal');
 const studioPromptInput = document.getElementById('studio-prompt-input');
 const APP_MODE_KEY = 'nikitaai_mode';
 const APP_MODAL_IDS = ['model-picker-modal', 'studio-model-modal', 'lightbox-modal', 'settings-modal'];
-const APP_TOAST_LIMIT = 4;
-const APP_TOAST_LIFE = 3000;
-const APP_TOAST_ACTION_LIFE = 7000;
 const APP_ERROR_THROTTLE = 6000;
 
 const MAIN_LEX = {
@@ -48,7 +45,6 @@ let appTouchStart = null;
 let appInerted = new Set();
 let appScrollLocked = false;
 let appPrevBodyStyle = null;
-let appLastToast = null;
 
 function mt(key) {
   const l = typeof currentLang !== 'undefined' && currentLang === 'en' ? 'en' : 'ru';
@@ -57,7 +53,7 @@ function mt(key) {
 }
 
 function appIsMobile() {
-  return !!(window.matchMedia && window.matchMedia('(max-width: 768px)').matches);
+  return !!(window.matchMedia && window.matchMedia('(max-width: 1023px)').matches);
 }
 
 function appSetAttr(el, name, value) {
@@ -174,121 +170,12 @@ function appSyncIsolation() {
 }
 
 function showToast(message, isError = false, action = null) {
-  const container = document.getElementById('toast-container');
-  if (!container) return null;
-  appSetAttr(container, 'role', 'region');
-  appSetAttr(container, 'aria-label', mt('app_notifications'));
-  appSetAttr(container, 'aria-live', 'polite');
-
-  const text = String(message == null ? '' : message);
-  const key = (isError ? '1' : '0') + '|' + text + '|' + (action && action.label ? action.label : '');
-  if (appLastToast && appLastToast.key === key && appLastToast.el.isConnected && appLastToast.el._appToast) {
-    appLastToast.el._appToast.restart();
-    return appLastToast.el;
-  }
-
-  while (container.children.length >= APP_TOAST_LIMIT) {
-    const oldest = container.firstElementChild;
-    if (oldest && oldest._appToast) oldest._appToast.destroy();
-    else container.removeChild(oldest);
-  }
-
-  const toast = document.createElement('div');
-  toast.className = 'toast';
-  toast.setAttribute('role', isError ? 'alert' : 'status');
-  Object.assign(toast.style, { display: 'flex', alignItems: 'flex-start', gap: '8px', maxWidth: '320px' });
-  if (isError) toast.style.borderColor = 'var(--error)';
-
-  const icon = document.createElement('span');
-  Object.assign(icon.style, { display: 'inline-flex', flexShrink: '0', marginTop: '1px', color: isError ? 'var(--error)' : 'var(--accent-blue)' });
-  icon.innerHTML = isError
-    ? '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>'
-    : '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>';
-
-  const body = document.createElement('span');
-  Object.assign(body.style, { flex: '1', minWidth: '0', overflowWrap: 'anywhere' });
-  body.textContent = text;
-  toast.append(icon, body);
-
-  let removeTimer = null;
-  let dismissed = false;
-  let hovered = false;
-  let focused = false;
-  const life = action && typeof action.onClick === 'function' ? APP_TOAST_ACTION_LIFE : APP_TOAST_LIFE;
-
-  function clearTimer() {
-    if (removeTimer) { clearTimeout(removeTimer); removeTimer = null; }
-  }
-  function schedule(ms) {
-    clearTimer();
-    if (!dismissed && !hovered && !focused) removeTimer = setTimeout(dismiss, ms);
-  }
-  function remove() {
-    if (toast.parentNode) toast.parentNode.removeChild(toast);
-  }
-  function dismiss() {
-    if (dismissed) return;
-    dismissed = true;
-    clearTimer();
-    if (appLastToast && appLastToast.el === toast) appLastToast = null;
-    toast.style.opacity = '0';
-    toast.style.transform = 'translateY(-10px)';
-    setTimeout(remove, 260);
-  }
-  function destroy() {
-    dismissed = true;
-    clearTimer();
-    if (appLastToast && appLastToast.el === toast) appLastToast = null;
-    remove();
-  }
-
-  toast._appToast = { dismiss: dismiss, destroy: destroy, restart: function () { schedule(life); } };
-
-  if (action && typeof action.onClick === 'function') {
-    toast.style.animation = 'slideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
-    const actionBtn = document.createElement('button');
-    actionBtn.type = 'button';
-    actionBtn.className = 'copy-btn';
-    Object.assign(actionBtn.style, {
-      flexShrink: '0',
-      color: 'var(--accent-blue)',
-      border: '1px solid var(--accent-blue)',
-      borderRadius: '6px',
-      padding: '3px 8px',
-      fontWeight: '600'
-    });
-    actionBtn.textContent = action.label || mt('app_ok');
-    actionBtn.addEventListener('click', function () {
-      dismiss();
-      action.onClick();
-    });
-    toast.appendChild(actionBtn);
-  }
-
-  const close = document.createElement('button');
-  close.type = 'button';
-  close.className = 'copy-btn';
-  close.style.flexShrink = '0';
-  close.style.padding = '2px';
-  close.style.color = 'var(--text-muted)';
-  close.title = mt('app_dismiss');
-  close.setAttribute('aria-label', mt('app_dismiss'));
-  close.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>';
-  close.addEventListener('click', dismiss);
-  toast.appendChild(close);
-
-  toast.addEventListener('mouseenter', function () { hovered = true; clearTimer(); });
-  toast.addEventListener('mouseleave', function () { hovered = false; schedule(life); });
-  toast.addEventListener('focusin', function () { focused = true; clearTimer(); });
-  toast.addEventListener('focusout', function () {
-    focused = false;
-    if (!toast.contains(document.activeElement)) schedule(life);
-  });
-
-  container.appendChild(toast);
-  appLastToast = { key: key, el: toast };
-  schedule(life);
-  return toast;
+  if (typeof toast !== 'function') return null;
+  const refAction = action && typeof action.onClick === 'function'
+    ? { label: action.label || mt('app_ok'), fn: action.onClick }
+    : null;
+  toast(isError ? 'error' : 'success', String(message == null ? '' : message), '', refAction);
+  return null;
 }
 
 function appSyncChatScroll() {
@@ -311,12 +198,15 @@ function updateViewportHeight() {
 }
 
 function syncThemeColor() {
-  const meta = document.querySelector('meta[name="theme-color"]');
   const styles = getComputedStyle(document.documentElement);
-  const bg = styles.getPropertyValue('--bg-primary').trim();
-  if (meta && bg) meta.setAttribute('content', bg);
+  const bg = styles.getPropertyValue('--bg').trim();
+  if (bg) {
+    document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
+      meta.setAttribute('content', bg);
+    });
+  }
   const theme = document.documentElement.getAttribute('data-theme');
-  document.documentElement.style.colorScheme = theme === 'light' ? 'light' : 'dark';
+  document.documentElement.style.colorScheme = theme === 'dark' ? 'dark' : 'light';
 }
 
 function setAppMode(mode) {
@@ -410,7 +300,7 @@ function closeSidebar() {
 
 function openSettings() {
   if (typeof updateModal === 'function') updateModal();
-  if (typeof setTheme === 'function' && typeof currentTheme !== 'undefined') setTheme(currentTheme);
+  if (typeof syncThemeTiles === 'function') syncThemeTiles();
   if (settingsModal) settingsModal.style.display = 'flex';
 }
 
@@ -473,14 +363,15 @@ function setupModals() {
   APP_MODAL_IDS.forEach(function (id) {
     const modal = document.getElementById(id);
     if (!modal) return;
-    modal.setAttribute('role', 'dialog');
-    modal.setAttribute('aria-modal', 'true');
-    const heading = modal.querySelector('h2');
+    const inner = modal.querySelector('.modal, .lightbox-content') || modal;
+    inner.setAttribute('role', 'dialog');
+    inner.setAttribute('aria-modal', 'true');
+    const heading = inner.querySelector('h2, h3');
     if (heading) {
       if (!heading.id) heading.id = id + '-title';
-      modal.setAttribute('aria-labelledby', heading.id);
+      inner.setAttribute('aria-labelledby', heading.id);
     } else {
-      modal.setAttribute('aria-label', mt('app_preview'));
+      inner.setAttribute('aria-label', mt('app_preview'));
     }
     const open = modal.style.display === 'flex';
     modal.setAttribute('aria-hidden', open ? 'false' : 'true');
@@ -556,7 +447,7 @@ function setupComposers() {
     });
     studioPromptInput.addEventListener('input', function () {
       this.style.height = 'auto';
-      this.style.height = Math.min(this.scrollHeight, 140) + 'px';
+      this.style.height = Math.min(this.scrollHeight, 120) + 'px';
     });
     studioPromptInput.addEventListener('focus', function () { setTimeout(updateViewportHeight, 250); });
     studioPromptInput.addEventListener('blur', function () { setTimeout(updateViewportHeight, 250); });
@@ -643,7 +534,7 @@ function setupObservers() {
     applyLocalizedMeta();
   });
   if (window.matchMedia) {
-    const mq = window.matchMedia('(max-width: 768px)');
+    const mq = window.matchMedia('(max-width: 1023px)');
     const onChange = function () {
       if (!appIsMobile()) closeSidebar();
       syncSidebarA11y();
@@ -740,7 +631,7 @@ function applyLaunchParams() {
   } catch (e) {}
 }
 
-if (typeof setTheme === 'function' && typeof currentTheme !== 'undefined') setTheme(currentTheme);
+if (typeof syncThemeTiles === 'function') syncThemeTiles();
 syncThemeColor();
 
 window.addEventListener('resize', function () {

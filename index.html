@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fastly.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://fastly.jsdelivr.net https://unpkg.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://*.pollinations.ai https://nikitatretiak.github.io; connect-src 'self' https://*.pollinations.ai https://cdn.jsdelivr.net https://fastly.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Nikita AI Hub | Next-Gen AI Studio</title>
 <meta name="description" content="Nikita AI Hub — chat with frontier AI models and generate images. Free, right in your browser.">
-<meta name="theme-color" content="#0a0a0f">
-<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#FAF9F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141312" media="(prefers-color-scheme: dark)">
 <meta name="application-name" content="Nikita AI Hub">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,8 +19,8 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://nikitatretiak.github.io/nik-ai/">
 <meta property="og:site_name" content="Nikita AI Hub">
-<meta property="og:locale" content="ru_RU">
-<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ru_RU">
 <meta property="og:image" content="https://nikitatretiak.github.io/nik-ai/assets/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -36,23 +36,18 @@
 {"@context":"https://schema.org","@type":"WebApplication","name":"Nikita AI Hub","url":"https://nikitatretiak.github.io/nik-ai/","description":"Personal AI studio: chat with frontier models and generate images, free and right in the browser.","applicationCategory":"DesignApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["ru","en"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
 </script>
 <style>
-.skip-link{position:absolute;left:8px;top:-64px;z-index:100000;padding:10px 16px;border-radius:10px;background:#111827;color:#fff;font:600 .9rem system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-decoration:none;transition:top .18s ease}
-.skip-link:focus{top:8px;outline:2px solid #60a5fa;outline-offset:2px}
-.noscript-gate{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#f8fafc;color:#0f172a;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;z-index:99999;text-align:center;padding:20px;line-height:1.5}
-@media(prefers-color-scheme:dark){.noscript-gate{background:#0a0a0f;color:#eaeaea}}
+.skip-link{position:absolute;left:var(--sp-2);top:calc(-1 * var(--sp-8));z-index:calc(var(--z-toast) + 1);display:inline-flex;align-items:center;height:var(--h-md);padding:0 var(--sp-4);background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--r-md);box-shadow:var(--shadow-lg);font:var(--fw-medium) var(--fs-sm)/1 var(--font);text-decoration:none;transition:top var(--t-fast) var(--ease)}
+.skip-link:focus{top:var(--sp-2)}
+.noscript-gate{position:fixed;inset:0;z-index:calc(var(--z-toast) + 1);display:flex;align-items:center;justify-content:center;padding:var(--sp-5);background:var(--bg);color:var(--text);font:var(--fw-regular) var(--fs-body)/1.6 var(--font);text-align:center}
 @media(prefers-reduced-motion:reduce){.skip-link{transition:none}}
 </style>
 <script>
 (function () {
   var d = document.documentElement;
-  var bg = { nikita: '#0a0a0f', ocean: '#050b14', cyberpunk: '#0b0813', oled: '#000000', light: '#f8fafc' };
-  var theme = 'nikita';
-  try { var s = localStorage.getItem('nikitaai_theme'); if (bg[s]) theme = s; } catch (e) {}
-  d.setAttribute('data-theme', theme);
-  d.style.colorScheme = theme === 'light' ? 'light' : 'dark';
-  d.style.backgroundColor = bg[theme];
-  var meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', bg[theme]);
+  var theme = null;
+  try { theme = localStorage.theme; } catch (e) {}
+  if (theme !== 'light' && theme !== 'dark') theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  d.dataset.theme = theme;
   var lang = null;
   try { lang = localStorage.getItem('nikitaai_lang'); } catch (e) {}
   if (lang !== 'ru' && lang !== 'en') lang = String(navigator.language || 'en').toLowerCase().indexOf('ru') === 0 ? 'ru' : 'en';
@@ -94,10 +89,7 @@ window.__nikAssetFail = function (el) {
   document.head.appendChild(clone);
 };
 </script>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap"></noscript>
-<link rel="stylesheet" crossorigin="anonymous" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/styles/tokyo-night-dark.min.css" data-alt="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12.0/styles/tokyo-night-dark.min.css" onerror="__nikAssetFail(this)">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script defer crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/marked@18.4.1/lib/marked.umd.js" data-alt="https://fastly.jsdelivr.net/npm/marked@18.4.1/lib/marked.umd.js|https://unpkg.com/marked@18.4.1/lib/marked.umd.js" onerror="__nikAssetFail(this)"></script>
 <script defer crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.min.js" data-alt="https://fastly.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.min.js|https://unpkg.com/dompurify@3.5.1/dist/purify.min.js" onerror="__nikAssetFail(this)"></script>
 <script defer crossorigin="anonymous" src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/highlight.min.js" data-alt="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12.0/highlight.min.js|https://unpkg.com/@highlightjs/cdn-assets@11.12.0/highlight.min.js" onerror="__nikAssetFail(this)"></script>
@@ -109,53 +101,101 @@ window.__nikAssetFail = function (el) {
 <link rel="stylesheet" href="static/css/style.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-alert-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22 11 13 2 9 22 2z"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><path d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-message-square" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M10 11v6"/><path d="M14 11v6"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></symbol>
+  <symbol id="i-log-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-square" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/></symbol>
+  <symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></symbol>
+  <symbol id="i-bot" viewBox="0 0 24 24"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></symbol>
+  <symbol id="i-feather" viewBox="0 0 24 24"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><path d="M16 8 2 22"/><path d="M17.5 15H9"/></symbol>
+  <symbol id="i-unlock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-wand" viewBox="0 0 24 24"><path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8l1.4 1.4M17.8 6.2l1.4-1.4M3 21l9-9M12.2 6.2l-1.4-1.4"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-alert-triangle" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.2"/><circle cx="15.5" cy="15.5" r="1.2"/><circle cx="12" cy="12" r="1.2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><path d="M7 2v20"/><path d="M17 2v20"/><path d="M2 12h20"/><path d="M2 7h5"/><path d="M2 17h5"/><path d="M17 17h5"/><path d="M17 7h5"/></symbol>
+</svg>
 <a class="skip-link" href="#main-content">К содержимому / Skip to content</a>
 <noscript>
 <div class="noscript-gate">Nikita AI Hub требует включённый JavaScript / requires JavaScript enabled.</div>
 </noscript>
-<header>
-<button type="button" class="menu-btn" id="menu-btn" onclick="toggleSidebar()" data-i18n-aria="chats" aria-label="Чаты" aria-controls="sidebar" aria-expanded="false">
-<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+<header class="nav glass">
+<div class="wrap nav-in">
+<button type="button" class="menu-btn btn btn-ghost btn-ic" id="menu-btn" onclick="toggleSidebar()" data-i18n-aria="chats" aria-label="Чаты" aria-controls="sidebar" aria-expanded="false">
+<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
 </button>
 <div class="brand-container" translate="no">
-<h1>Nikita AI</h1>
-<span class="hub-badge">HUB</span>
+<strong>Nikita AI</strong>
+<span class="hub-badge badge badge-accent">HUB</span>
 </div>
-<div class="mode-switch" role="tablist">
-<button type="button" class="mode-btn active" id="mode-chat-btn" role="tab" aria-selected="true" aria-controls="chat-view" onclick="setAppMode('chat')">
-<span class="mode-btn-icon" aria-hidden="true">💬</span>
+<div class="mode-switch tabs" role="tablist">
+<button type="button" class="mode-btn tab active" id="mode-chat-btn" role="tab" aria-selected="true" aria-controls="chat-view" onclick="setAppMode('chat')">
+<svg class="ic ic-16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-message-square"/></svg>
 <span data-i18n="mode_chat">Чат</span>
 </button>
-<button type="button" class="mode-btn" id="mode-studio-btn" role="tab" aria-selected="false" aria-controls="studio-view" tabindex="-1" onclick="setAppMode('studio')">
-<span class="mode-btn-icon" aria-hidden="true">🎨</span>
+<button type="button" class="mode-btn tab" id="mode-studio-btn" role="tab" aria-selected="false" aria-controls="studio-view" tabindex="-1" onclick="setAppMode('studio')">
+<svg class="ic ic-16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-image"/></svg>
 <span data-i18n="mode_studio">Студия</span>
 </button>
 </div>
 <div class="header-controls">
-<button type="button" class="model-picker-btn" id="model-picker-btn" onclick="openModelPicker()" aria-haspopup="dialog" aria-controls="model-picker-modal">
-<span class="model-icon" id="header-model-icon" aria-hidden="true">⚡</span>
+<button type="button" class="model-picker-btn btn btn-secondary" id="model-picker-btn" onclick="openModelPicker()" aria-haspopup="dialog" aria-controls="model-picker-modal">
+<span class="model-icon" id="header-model-icon" aria-hidden="true"><svg class="ic ic-16" viewBox="0 0 24 24"><use href="#i-zap"/></svg></span>
 <span class="model-name" id="header-model-name">DeepSeek</span>
-<svg class="model-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+<svg class="ic ic-16 model-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevron-down"/></svg>
 </button>
-<button type="button" class="btn-lang" onclick="toggleLanguage()" id="lang-btn" title="Change Language / Сменить язык">
-<span id="lang-text">EN 🇬🇧</span>
+<button type="button" class="btn-lang btn btn-ghost btn-sm" onclick="toggleLanguage()" id="lang-btn" title="Change Language / Сменить язык">
+<span id="lang-text">EN</span>
 </button>
-<button type="button" class="btn-auth" onclick="loginWithPollinations()" id="auth-btn">
-<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+<button type="button" class="btn-auth btn btn-secondary" onclick="loginWithPollinations()" id="auth-btn">
+<svg class="ic ic-16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-key"/></svg>
 <span id="auth-text" data-i18n="auth_connect">Подключить</span>
 </button>
-<button type="button" class="btn-icon" onclick="openSettings()" id="settings-btn" data-i18n-title="settings" title="Настройки" aria-haspopup="dialog" aria-controls="settings-modal">
-<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+<button type="button" class="btn btn-ghost btn-ic" id="themeBtn" onclick="toggleTheme()" aria-label="Тема">
+<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-moon"/></svg>
 </button>
+<button type="button" class="btn-icon btn btn-ghost btn-ic" onclick="openSettings()" id="settings-btn" data-i18n-title="settings" title="Настройки" aria-haspopup="dialog" aria-controls="settings-modal">
+<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-settings"/></svg>
+</button>
+</div>
 </div>
 </header>
 <div id="app-layout">
 <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()" aria-hidden="true"></div>
 <aside class="sidebar" id="sidebar" aria-labelledby="sidebar-title">
 <div class="sidebar-header">
-<span id="sidebar-title" data-i18n="chats">Чаты</span>
-<button type="button" class="btn-icon" onclick="createNewChat()" data-i18n-title="new_chat" title="Новый чат">
-<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+<span class="overline" id="sidebar-title" data-i18n="chats">Чаты</span>
+<button type="button" class="btn-icon btn btn-ghost btn-ic btn-sm" onclick="createNewChat()" data-i18n-title="new_chat" title="Новый чат">
+<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"/></svg>
 </button>
 </div>
 <div class="sidebar-chats" id="sidebar-chats"></div>
@@ -163,24 +203,24 @@ window.__nikAssetFail = function (el) {
 <main id="main-content" tabindex="-1">
 <div class="view-panel active" id="chat-view" role="tabpanel" aria-labelledby="mode-chat-btn">
 <div id="chat-container" data-i18n-aria="mode_chat">
-<div class="typing" id="typing-indicator" aria-hidden="true"><span data-i18n="typing">Печатает</span></div>
+<div class="typing caption" id="typing-indicator" aria-hidden="true"><span data-i18n="typing">Печатает</span></div>
 </div>
 <div class="input-area">
-<textarea id="user-input" data-i18n-placeholder="input_placeholder" data-i18n-aria="input_placeholder" placeholder="Введите сообщение..." rows="1" enterkeyhint="send"></textarea>
-<button type="button" class="btn-primary" data-i18n-title="send" title="Отправить" disabled>
-<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+<textarea class="input" id="user-input" data-i18n-placeholder="input_placeholder" data-i18n-aria="input_placeholder" placeholder="Введите сообщение..." rows="1" enterkeyhint="send"></textarea>
+<button type="button" class="btn-primary btn btn-primary btn-ic" data-i18n-title="send" title="Отправить" disabled>
+<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-send"/></svg>
 </button>
 </div>
 </div>
 <div class="view-panel" id="studio-view" role="tabpanel" aria-labelledby="mode-studio-btn" hidden>
 <div class="studio-container">
-<div class="studio-controls-card">
-<div class="studio-input-wrap">
-<textarea id="studio-prompt-input" data-i18n-placeholder="studio_prompt_placeholder" data-i18n-aria="studio_prompt_placeholder" placeholder="Опишите изображение, которое хотите создать..." rows="2" enterkeyhint="send"></textarea>
+<div class="studio-controls-card card">
+<div class="studio-input-wrap field">
+<textarea class="input" id="studio-prompt-input" data-i18n-placeholder="studio_prompt_placeholder" data-i18n-aria="studio_prompt_placeholder" placeholder="Опишите изображение, которое хотите создать..." rows="2" enterkeyhint="send"></textarea>
 </div>
 <div class="studio-options-row">
 <div class="studio-option-group">
-<span class="settings-label" data-i18n="studio_aspect_ratio">Формат:</span>
+<span class="settings-label field-label" data-i18n="studio_aspect_ratio">Формат:</span>
 <div class="ratio-pills" role="group" data-i18n-aria="studio_aspect_ratio">
 <button type="button" class="ratio-pill active" onclick="setAspectRatio('1:1')" data-ratio="1:1" aria-pressed="true">1:1</button>
 <button type="button" class="ratio-pill" onclick="setAspectRatio('16:9')" data-ratio="16:9" aria-pressed="false">16:9</button>
@@ -192,15 +232,15 @@ window.__nikAssetFail = function (el) {
 </div>
 </div>
 <div class="studio-option-group">
-<label class="settings-label" for="studio-model-btn" data-i18n="studio_model_label">Модель:</label>
-<button type="button" class="studio-model-btn" id="studio-model-btn" onclick="openStudioModelPicker()" aria-haspopup="dialog" aria-controls="studio-model-modal">
-<span class="studio-model-icon" id="studio-model-icon" aria-hidden="true">🦈</span>
+<label class="settings-label field-label" for="studio-model-btn" data-i18n="studio_model_label">Модель:</label>
+<button type="button" class="studio-model-btn btn btn-secondary" id="studio-model-btn" onclick="openStudioModelPicker()" aria-haspopup="dialog" aria-controls="studio-model-modal">
+<span class="studio-model-icon" id="studio-model-icon" aria-hidden="true"><svg class="ic ic-16" viewBox="0 0 24 24"><use href="#i-image"/></svg></span>
 <span class="studio-model-name" id="studio-model-name">InferencePort Image Ultra</span>
-<svg class="model-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+<svg class="ic ic-16 model-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevron-down"/></svg>
 </button>
 </div>
-<button type="button" class="btn-primary studio-generate-btn" id="studio-generate-btn" data-i18n-title="studio_generate" title="Создать">
-<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+<button type="button" class="btn-primary studio-generate-btn btn btn-primary" id="studio-generate-btn" data-i18n-title="studio_generate" title="Создать">
+<svg class="ic ic-16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg>
 <span id="studio-btn-text" data-i18n="studio_generate">Создать</span>
 </button>
 </div>
@@ -208,7 +248,7 @@ window.__nikAssetFail = function (el) {
 <div class="studio-gallery-section">
 <div class="studio-gallery-header">
 <h3 id="studio-gallery-title" data-i18n="studio_gallery_title">Галерея генераций</h3>
-<button type="button" class="btn-secondary btn-sm" onclick="clearStudioGallery()" data-i18n="studio_clear_gallery">Очистить галерею</button>
+<button type="button" class="btn-secondary btn btn-secondary btn-sm" onclick="clearStudioGallery()" data-i18n="studio_clear_gallery">Очистить галерею</button>
 </div>
 <div class="studio-grid" id="studio-grid" aria-labelledby="studio-gallery-title"></div>
 </div>
@@ -217,107 +257,206 @@ window.__nikAssetFail = function (el) {
 </main>
 </div>
 <div class="modal-overlay" id="model-picker-modal" onclick="if(event.target === this) closeModelPicker()" aria-hidden="true">
-<div class="modal modal-lg">
+<div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="model-picker-title">
+<div class="modal-in">
 <div class="modal-header">
-<h2 data-i18n="model_explorer_title">Каталог моделей</h2>
-<button type="button" class="btn-icon" onclick="closeModelPicker()" data-i18n-title="modal_close" title="Закрыть">
-<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+<h3 id="model-picker-title" data-i18n="model_explorer_title">Каталог моделей</h3>
+<button type="button" class="btn-icon btn btn-ghost btn-ic" onclick="closeModelPicker()" data-i18n-title="modal_close" title="Закрыть">
+<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
 </button>
 </div>
-<div class="model-search-bar">
-<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-<input type="text" id="model-search-input" data-i18n-placeholder="search_models_placeholder" data-i18n-aria="search_models_placeholder" placeholder="Поиск модели или провайдера..." oninput="filterModels()">
+<div class="model-search-bar field">
+<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg>
+<input type="text" class="input" id="model-search-input" data-i18n-placeholder="search_models_placeholder" data-i18n-aria="search_models_placeholder" placeholder="Поиск модели или провайдера..." oninput="filterModels()">
 </div>
 <div class="model-categories" id="model-categories" role="group" data-i18n-aria="model_explorer_title">
 <button type="button" class="category-pill active" onclick="selectModelCategory('all')" data-category="all" data-i18n="cat_all" aria-pressed="true">Все</button>
-<button type="button" class="category-pill" onclick="selectModelCategory('flagship')" data-category="flagship" data-i18n="cat_flagship" aria-pressed="false">👑 Флагманы</button>
-<button type="button" class="category-pill" onclick="selectModelCategory('reasoning')" data-category="reasoning" data-i18n="cat_reasoning" aria-pressed="false">🧠 Рассуждения</button>
-<button type="button" class="category-pill" onclick="selectModelCategory('fast')" data-category="fast" data-i18n="cat_fast" aria-pressed="false">⚡ Быстрые</button>
-<button type="button" class="category-pill" onclick="selectModelCategory('code')" data-category="code" data-i18n="cat_code" aria-pressed="false">💻 Кодинг</button>
-<button type="button" class="category-pill" onclick="selectModelCategory('community')" data-category="community" data-i18n="cat_community" aria-pressed="false">🦈 Sharktide & Community</button>
+<button type="button" class="category-pill" onclick="selectModelCategory('flagship')" data-category="flagship" data-i18n="cat_flagship" aria-pressed="false">Флагманы</button>
+<button type="button" class="category-pill" onclick="selectModelCategory('reasoning')" data-category="reasoning" data-i18n="cat_reasoning" aria-pressed="false">Рассуждения</button>
+<button type="button" class="category-pill" onclick="selectModelCategory('fast')" data-category="fast" data-i18n="cat_fast" aria-pressed="false">Быстрые</button>
+<button type="button" class="category-pill" onclick="selectModelCategory('code')" data-category="code" data-i18n="cat_code" aria-pressed="false">Кодинг</button>
+<button type="button" class="category-pill" onclick="selectModelCategory('community')" data-category="community" data-i18n="cat_community" aria-pressed="false">Sharktide & Community</button>
 </div>
 <div class="models-grid" id="models-grid"></div>
 </div>
 </div>
+</div>
 <div class="modal-overlay" id="studio-model-modal" onclick="if(event.target === this) closeStudioModelPicker()" aria-hidden="true">
-<div class="modal modal-lg">
+<div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="studio-model-title">
+<div class="modal-in">
 <div class="modal-header">
-<h2 data-i18n="studio_model_explorer_title">Графические нейросети</h2>
-<button type="button" class="btn-icon" onclick="closeStudioModelPicker()" data-i18n-title="modal_close" title="Закрыть">
-<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+<h3 id="studio-model-title" data-i18n="studio_model_explorer_title">Графические нейросети</h3>
+<button type="button" class="btn-icon btn btn-ghost btn-ic" onclick="closeStudioModelPicker()" data-i18n-title="modal_close" title="Закрыть">
+<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
 </button>
 </div>
 <div class="studio-models-grid" id="studio-models-grid"></div>
 </div>
 </div>
+</div>
 <div class="modal-overlay" id="lightbox-modal" onclick="if(event.target === this) closeLightbox()" aria-hidden="true">
-<div class="lightbox-content">
-<button type="button" class="lightbox-close" onclick="closeLightbox()" data-i18n-title="modal_close" title="Закрыть">
-<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+<div class="lightbox-content" role="dialog" aria-modal="true">
+<button type="button" class="lightbox-close btn btn-ghost btn-ic" onclick="closeLightbox()" data-i18n-title="modal_close" title="Закрыть">
+<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
 </button>
 <img id="lightbox-img" alt="" decoding="async" referrerpolicy="no-referrer">
 <div class="lightbox-actions">
-<span id="lightbox-prompt"></span>
-<button type="button" id="lightbox-download" class="btn-primary">
-<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+<span class="caption" id="lightbox-prompt"></span>
+<button type="button" id="lightbox-download" class="btn-primary btn btn-primary">
+<svg class="ic ic-16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg>
 <span data-i18n="download_hd">Скачать изображение</span>
 </button>
 </div>
 </div>
 </div>
 <div class="modal-overlay" id="settings-modal" onclick="if(event.target === this) closeSettings()" aria-hidden="true">
-<div class="modal">
-<h2 data-i18n="modal_settings_title">Настройки</h2>
-<p id="auth-status-text" data-i18n="auth_status_disconnected">Вы не подключены</p>
+<div class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+<div class="modal-in">
+<h3 id="settings-title" data-i18n="modal_settings_title">Настройки</h3>
+<p class="caption" id="auth-status-text" data-i18n="auth_status_disconnected">Вы не подключены</p>
 <div class="settings-group">
-<span class="settings-label" data-i18n="theme_label">Тема оформления:</span>
+<span class="settings-label field-label" data-i18n="theme_label">Тема оформления:</span>
 <div class="theme-grid" role="radiogroup" data-i18n-aria="theme_label">
-<div class="theme-tile active" onclick="changeTheme('nikita')" data-theme-val="nikita" tabindex="0" role="radio" aria-checked="true">
-<div class="theme-tile-preview theme-preview-nikita"></div>
-<span class="theme-tile-name" data-i18n="theme_nikita">🌌 Nikita Dark</span>
-</div>
-<div class="theme-tile" onclick="changeTheme('ocean')" data-theme-val="ocean" tabindex="-1" role="radio" aria-checked="false">
-<div class="theme-tile-preview theme-preview-ocean"></div>
-<span class="theme-tile-name" data-i18n="theme_ocean">🦈 Midnight Ocean</span>
-</div>
-<div class="theme-tile" onclick="changeTheme('cyberpunk')" data-theme-val="cyberpunk" tabindex="-1" role="radio" aria-checked="false">
-<div class="theme-tile-preview theme-preview-cyberpunk"></div>
-<span class="theme-tile-name" data-i18n="theme_cyberpunk">⚡ Cyberpunk Neon</span>
-</div>
-<div class="theme-tile" onclick="changeTheme('oled')" data-theme-val="oled" tabindex="-1" role="radio" aria-checked="false">
-<div class="theme-tile-preview theme-preview-oled"></div>
-<span class="theme-tile-name" data-i18n="theme_oled">🖤 OLED Black</span>
-</div>
-<div class="theme-tile" onclick="changeTheme('light')" data-theme-val="light" tabindex="-1" role="radio" aria-checked="false">
+<div class="theme-tile active" onclick="changeTheme('light')" data-theme-val="light" tabindex="0" role="radio" aria-checked="true">
 <div class="theme-tile-preview theme-preview-light"></div>
-<span class="theme-tile-name" data-i18n="theme_light">☀️ Clean Light</span>
+<span class="theme-tile-name" data-i18n="theme_light">Светлая</span>
+</div>
+<div class="theme-tile" onclick="changeTheme('dark')" data-theme-val="dark" tabindex="-1" role="radio" aria-checked="false">
+<div class="theme-tile-preview theme-preview-dark"></div>
+<span class="theme-tile-name" data-i18n="theme_dark">Тёмная</span>
 </div>
 </div>
 </div>
-<button type="button" class="btn-auth" id="modal-auth-btn" onclick="loginWithPollinations()">
-<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+<button type="button" class="btn-auth btn btn-secondary" id="modal-auth-btn" onclick="loginWithPollinations()">
+<svg class="ic ic-16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-key"/></svg>
 <span data-i18n="modal_login">Войти через Pollinations</span>
 </button>
-<button type="button" class="btn-secondary" id="modal-logout-btn" onclick="logout()" style="display:none;">
-<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
+<button type="button" class="btn-secondary btn btn-secondary" id="modal-logout-btn" onclick="logout()" style="display:none;">
+<svg class="ic ic-16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-log-out"/></svg>
 <span data-i18n="modal_logout">Выйти из аккаунта</span>
 </button>
-<button type="button" class="btn-secondary" onclick="clearChat()">
-<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14z"/></svg>
+<button type="button" class="btn-secondary btn btn-secondary" onclick="clearChat()">
+<svg class="ic ic-16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trash"/></svg>
 <span data-i18n="modal_clear_chat">Очистить текущий чат</span>
 </button>
-<button type="button" class="btn-secondary" onclick="saveChat()">
-<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+<button type="button" class="btn-secondary btn btn-secondary" onclick="saveChat()">
+<svg class="ic ic-16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-save"/></svg>
 <span data-i18n="modal_save_chat">Сохранить чат как файл</span>
 </button>
-<a class="btn-secondary" href="https://github.com/NikitaTretiak/nik-ai" target="_blank" rel="noopener noreferrer">
-<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+<a class="btn-secondary btn btn-secondary" href="https://github.com/NikitaTretiak/nik-ai" target="_blank" rel="noopener noreferrer">
+<svg class="ic ic-16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"/></svg>
 <span data-i18n="source_code">Исходный код (AGPL-3.0)</span>
 </a>
-<button type="button" class="btn-secondary" onclick="closeSettings()" data-i18n="modal_close">Закрыть</button>
+<button type="button" class="btn-secondary btn btn-secondary" onclick="closeSettings()" data-i18n="modal_close">Закрыть</button>
 </div>
 </div>
-<div id="toast-container" role="status" aria-live="polite"></div>
+</div>
+<div id="toast-container" class="toasts" role="status" aria-live="polite"></div>
+<script>
+const root = document.documentElement;
+const store = {
+  get() { try { return localStorage.theme; } catch { return null; } },
+  set(v) { try { localStorage.theme = v; } catch {} }
+};
+root.dataset.theme = store.get() ??
+  (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+const syncThemeIcon = () => {
+  const u = document.querySelector("#themeBtn use");
+  if (u) u.setAttribute("href", root.dataset.theme === "dark" ? "#i-sun" : "#i-moon");
+};
+const toggleTheme = () => {
+  root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+  store.set(root.dataset.theme);
+  syncThemeIcon();
+};
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e => {
+  if (!store.get()) { root.dataset.theme = e.matches ? "dark" : "light"; syncThemeIcon(); }
+});
+syncThemeIcon();
+
+function closeMenus() {
+  document.querySelectorAll(".menu").forEach(m => { m.hidden = true; m.classList.remove("open"); });
+  document.querySelectorAll("[data-menu]").forEach(b => b.setAttribute("aria-expanded", "false"));
+}
+document.addEventListener("click", e => {
+  const sw = e.target.closest(".switch");
+  if (sw) { sw.setAttribute("aria-checked", String(sw.getAttribute("aria-checked") !== "true")); return; }
+  const tab = e.target.closest(".tab");
+  if (tab) {
+    tab.closest(".tabs").querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", String(t === tab)));
+    if (tab.dataset.tab) document.querySelectorAll("[data-panel]").forEach(p => { p.hidden = p.dataset.panel !== tab.dataset.tab; });
+    return;
+  }
+  const mt = e.target.closest("[data-menu]");
+  if (mt) {
+    const m = document.getElementById(mt.dataset.menu);
+    const wasOpen = !m.hidden;
+    closeMenus();
+    if (!wasOpen) { m.hidden = false; requestAnimationFrame(() => m.classList.add("open")); mt.setAttribute("aria-expanded", "true"); }
+    return;
+  }
+  if (!e.target.closest(".menu")) closeMenus();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeMenus(); });
+
+const modal = document.querySelector(".modal");
+const openModal = () => {
+  if (!modal || modal.open) return;
+  modal.showModal();
+  requestAnimationFrame(() => requestAnimationFrame(() => modal.classList.add("open")));
+};
+const closeModal = () => {
+  if (!modal || !modal.open) return;
+  modal.classList.remove("open");
+  setTimeout(() => modal.close(), 320);
+};
+if (modal) {
+  modal.addEventListener("cancel", e => { e.preventDefault(); closeModal(); });
+  modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+}
+
+function toast(type, title, msg, action) {
+  const map = { success: ["i-check-circle", "--success"],
+                error:   ["i-alert-circle", "--danger"],
+                info:    ["i-info", "--accent"] };
+  const [icon, color] = map[type] ?? map.info;
+  let box = document.querySelector(".toasts");
+  if (!box) {
+    box = document.createElement("div");
+    box.className = "toasts";
+    box.setAttribute("role", "status");
+    box.setAttribute("aria-live", "polite");
+    document.body.append(box);
+  }
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.innerHTML = `<svg class="ic" viewBox="0 0 24 24" style="color:var(${color})"><use href="#${icon}"/></svg>`;
+  const body = document.createElement("div");
+  body.style.flex = "1";
+  const t = document.createElement("div");
+  t.className = "small"; t.style.fontWeight = "var(--fw-medium)"; t.textContent = title;
+  body.append(t);
+  if (msg) { const m = document.createElement("div"); m.className = "caption"; m.textContent = msg; body.append(m); }
+  el.append(body);
+  let timer;
+  const dismiss = () => { clearTimeout(timer); el.classList.remove("in"); setTimeout(() => el.remove(), 320); };
+  if (action) {
+    const b = document.createElement("button");
+    b.className = "btn btn-ghost btn-sm"; b.textContent = action.label;
+    b.onclick = () => { action.fn(); dismiss(); };
+    el.append(b);
+  }
+  const x = document.createElement("button");
+  x.className = "btn btn-ghost btn-ic btn-sm";
+  x.setAttribute("aria-label", "Закрыть");
+  x.innerHTML = `<svg class="ic ic-16" viewBox="0 0 24 24"><use href="#i-x"/></svg>`;
+  x.onclick = dismiss;
+  el.append(x);
+  box.append(el);
+  requestAnimationFrame(() => el.classList.add("in"));
+  if (type !== "error" && !action) timer = setTimeout(dismiss, 4000);
+}
+</script>
 <script defer src="static/js/i18n.js"></script>
 <script defer src="static/js/themes.js"></script>
 <script defer src="static/js/auth.js"></script>

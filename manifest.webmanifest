@@ -2,8 +2,8 @@
   "id": "./",
   "name": "Nikita AI Hub",
   "short_name": "Nikita AI",
-  "description": "AI-чат с передовыми моделями и студия генерации изображений. AI chat with frontier models and an image generation studio.",
-  "lang": "ru",
+  "description": "AI chat with frontier models and an image generation studio — free, right in your browser.",
+  "lang": "en",
   "dir": "ltr",
   "categories": ["productivity", "utilities", "photo"],
   "start_url": "./",
@@ -11,12 +11,12 @@
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "any",
-  "background_color": "#0a0a0f",
-  "theme_color": "#0a0a0f",
+  "background_color": "#FAF9F6",
+  "theme_color": "#FAF9F6",
   "handle_links": "opt-out",
   "screenshots": [
-    { "src": "assets/screenshot-wide.png", "sizes": "1280x720", "type": "image/png", "form_factor": "wide", "label": "Чат с передовыми моделями" },
-    { "src": "assets/screenshot-narrow.png", "sizes": "720x1280", "type": "image/png", "form_factor": "narrow", "label": "Студия генерации изображений" }
+    { "src": "assets/screenshot-wide.png", "sizes": "1280x720", "type": "image/png", "form_factor": "wide", "label": "Chat with frontier models" },
+    { "src": "assets/screenshot-narrow.png", "sizes": "720x1280", "type": "image/png", "form_factor": "narrow", "label": "Image generation studio" }
   ],
   "icons": [
     { "src": "assets/icons/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
@@ -27,23 +27,23 @@
   ],
   "shortcuts": [
     {
-      "name": "Новый чат",
-      "short_name": "Новый чат",
-      "description": "Начать новый диалог с выбранной моделью",
+      "name": "New chat",
+      "short_name": "New chat",
+      "description": "Start a new conversation with the selected model",
       "url": "./?action=new-chat",
       "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
-      "name": "Студия изображений",
-      "short_name": "Студия",
-      "description": "Сгенерировать изображение и открыть галерею",
+      "name": "Image studio",
+      "short_name": "Studio",
+      "description": "Generate an image and open the gallery",
       "url": "./?mode=studio",
       "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
-      "name": "Каталог моделей",
-      "short_name": "Модели",
-      "description": "Выбрать модель для чата",
+      "name": "Model catalog",
+      "short_name": "Models",
+      "description": "Pick a model for the chat",
       "url": "./?action=models",
       "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }

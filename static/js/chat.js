@@ -20,17 +20,17 @@ const chatSendButton = chatViewEl ? chatViewEl.querySelector('.input-area .btn-p
 const chatScriptSrc = document.currentScript && document.currentScript.src ? document.currentScript.src : '';
 const chatApiSrc = chatScriptSrc ? new URL('api.js', chatScriptSrc).href : 'static/js/api.js';
 
-const SEND_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>';
-const STOP_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
-const COPY_ICON = '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
-const CHECK_ICON = '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>';
-const REFRESH_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>';
-const EDIT_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
-const TRASH_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14z"/></svg>';
-const CLOSE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>';
-const UNDO_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>';
-const DOWN_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>';
-const SEARCH_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
+const SEND_ICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-send"/></svg>';
+const STOP_ICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-square"/></svg>';
+const COPY_ICON = '<svg class="ic ic-16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+const CHECK_ICON = '<svg class="ic ic-16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+const REFRESH_ICON = '<svg class="ic ic-16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-refresh-cw"/></svg>';
+const EDIT_ICON = '<svg class="ic ic-16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-edit"/></svg>';
+const TRASH_ICON = '<svg class="ic ic-16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trash"/></svg>';
+const CLOSE_ICON = '<svg class="ic ic-16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>';
+const UNDO_ICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-undo"/></svg>';
+const DOWN_ICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-down"/></svg>';
+const SEARCH_ICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg>';
 
 const CHAT_LEX = {
   ru: {
@@ -156,6 +156,7 @@ function chatLocale() {
 }
 
 function chatNotify(message, isError) {
+  if (typeof toast === 'function') { toast(isError ? 'error' : 'info', message); return; }
   if (typeof showToast === 'function') showToast(message, !!isError);
 }
 
@@ -316,7 +317,7 @@ function setupMarkdown() {
       if (node.hasAttribute && node.hasAttribute('class')) {
         const kept = String(node.getAttribute('class')).split(/\s+/).filter(function (token) {
           if (!token) return false;
-          if (['code-wrapper', 'code-header', 'copy-btn', 'copy-text', 'model-tag', 'hljs'].indexOf(token) !== -1) return true;
+          if (['code-wrapper', 'code-header', 'copy-btn', 'copy-text', 'model-tag', 'hljs', 'ic', 'ic-16'].indexOf(token) !== -1) return true;
           return token.indexOf('hljs-') === 0 || token.indexOf('language-') === 0;
         });
         if (kept.length) node.setAttribute('class', kept.join(' '));
@@ -347,7 +348,7 @@ function renderMarkdown(text, plainCode) {
       ALLOWED_TAGS: ['a', 'b', 'blockquote', 'br', 'button', 'circle', 'code', 'dd', 'del', 'div', 'dl', 'dt', 'em', 'g',
         'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hr', 'i', 'img', 'input', 'kbd', 'li', 'line', 'mark', 'ol', 'p', 'path',
         'polyline', 'pre', 'rect', 's', 'samp', 'small', 'span', 'strong', 'sub', 'sup', 'svg', 'table', 'tbody', 'td',
-        'tfoot', 'th', 'thead', 'tr', 'u', 'ul', 'var'],
+        'tfoot', 'th', 'thead', 'tr', 'u', 'ul', 'use', 'var'],
       ALLOWED_ATTR: ['href', 'title', 'alt', 'src', 'class', 'type', 'checked', 'disabled', 'start', 'colspan', 'rowspan',
         'align', 'loading', 'referrerpolicy', 'target', 'rel', 'viewbox', 'd', 'x', 'y', 'x1', 'y1', 'x2', 'y2', 'cx',
         'cy', 'r', 'rx', 'ry', 'width', 'height', 'points', 'fill', 'stroke', 'stroke-width', 'stroke-linecap',
@@ -578,13 +579,12 @@ function actionButton(icon, label, handler) {
 
 function buildMeta(message) {
   const meta = document.createElement('div');
+  meta.className = 'caption';
   meta.style.display = 'flex';
   meta.style.alignItems = 'center';
   meta.style.flexWrap = 'wrap';
-  meta.style.gap = '8px';
-  meta.style.marginTop = '8px';
-  meta.style.fontSize = '0.68rem';
-  meta.style.color = 'var(--text-muted)';
+  meta.style.gap = 'var(--sp-2)';
+  meta.style.marginTop = 'var(--sp-2)';
 
   if (message.role === 'assistant' && message.model) {
     const chip = document.createElement('span');
@@ -607,11 +607,13 @@ function buildMeta(message) {
     meta.appendChild(limit);
   }
   const time = document.createElement('span');
+  time.className = 'num';
   time.textContent = chatTime(message.created);
   meta.appendChild(time);
 
   if (message.usage && message.usage.total_tokens) {
     const usage = document.createElement('span');
+    usage.className = 'num';
     usage.title = ct('tokens');
     usage.textContent = (message.usage.prompt_tokens || 0) + ' → ' + (message.usage.completion_tokens || 0);
     meta.appendChild(usage);
@@ -620,7 +622,7 @@ function buildMeta(message) {
   const actions = document.createElement('div');
   actions.style.display = 'flex';
   actions.style.alignItems = 'center';
-  actions.style.gap = '2px';
+  actions.style.gap = 'var(--sp-1)';
   actions.style.marginLeft = 'auto';
 
   actions.appendChild(actionButton(COPY_ICON, ct('copy_message'), function () { copyMessage(message); }));
@@ -665,18 +667,16 @@ function buildWelcome() {
   el.appendChild(body);
 
   const title = document.createElement('div');
+  title.className = 'overline';
   title.textContent = ct('starters_title');
-  title.style.marginTop = '12px';
-  title.style.marginBottom = '8px';
-  title.style.fontSize = '0.72rem';
-  title.style.fontWeight = '600';
-  title.style.color = 'var(--text-secondary)';
+  title.style.marginTop = 'var(--sp-3)';
+  title.style.marginBottom = 'var(--sp-2)';
   el.appendChild(title);
 
   const row = document.createElement('div');
   row.style.display = 'flex';
   row.style.flexWrap = 'wrap';
-  row.style.gap = '6px';
+  row.style.gap = 'var(--sp-2)';
   ['starter_1', 'starter_2', 'starter_3', 'starter_4'].forEach(function (key) {
     const chip = document.createElement('button');
     chip.type = 'button';
@@ -700,18 +700,18 @@ function buildWelcome() {
 function buildErrorBlock(failure) {
   const el = document.createElement('div');
   el.className = 'message msg-ai';
-  el.style.borderColor = 'var(--error)';
+  el.style.borderColor = 'var(--danger)';
   const body = document.createElement('div');
   body.className = 'msg-body';
-  body.style.color = 'var(--error)';
-  body.style.fontSize = '0.85rem';
+  body.style.color = 'var(--danger)';
+  body.style.fontSize = 'var(--fs-sm)';
   body.textContent = failure.text;
   el.appendChild(body);
 
   const row = document.createElement('div');
   row.style.display = 'flex';
-  row.style.gap = '6px';
-  row.style.marginTop = '10px';
+  row.style.gap = 'var(--sp-2)';
+  row.style.marginTop = 'var(--sp-2)';
 
   const retry = document.createElement('button');
   retry.type = 'button';
@@ -769,7 +769,7 @@ function syncComposer() {
   const busyOther = !!activeGeneration && !busySame;
   if (busySame) {
     chatSendButton.innerHTML = STOP_ICON;
-    chatSendButton.style.background = 'var(--error)';
+    chatSendButton.style.background = 'var(--danger)';
     chatSendButton.disabled = false;
     chatSendButton.title = ct('stop');
     chatSendButton.setAttribute('aria-label', ct('stop'));
@@ -901,10 +901,9 @@ function renderSidebar() {
 
   if (!ids.length) {
     const empty = document.createElement('div');
+    empty.className = 'caption';
     empty.textContent = ct('no_chats_found');
-    empty.style.padding = '14px 10px';
-    empty.style.fontSize = '0.8rem';
-    empty.style.color = 'var(--text-muted)';
+    empty.style.padding = 'var(--sp-3) var(--sp-2)';
     empty.style.textAlign = 'center';
     sidebarChats.appendChild(empty);
     return;
@@ -935,8 +934,7 @@ function renderSidebar() {
     wrap.appendChild(title);
 
     const time = document.createElement('div');
-    time.style.fontSize = '0.65rem';
-    time.style.color = 'var(--text-muted)';
+    time.className = 'caption num';
     time.textContent = chatTime(chat.updated);
     wrap.appendChild(time);
     item.appendChild(wrap);
@@ -977,18 +975,13 @@ function startRename(chatId, item, wrap, titleEl) {
   if (!chat) return;
   const input = document.createElement('input');
   input.type = 'text';
+  input.className = 'input';
   input.value = chat.title || '';
   input.maxLength = 80;
   input.setAttribute('aria-label', ct('rename_chat'));
   input.style.width = '100%';
-  input.style.background = 'var(--bg-card)';
-  input.style.border = '1px solid var(--accent-blue)';
-  input.style.borderRadius = '6px';
-  input.style.color = 'var(--text-primary)';
-  input.style.fontFamily = 'inherit';
-  input.style.fontSize = '0.82rem';
-  input.style.padding = '2px 6px';
-  input.style.outline = 'none';
+  input.style.height = 'var(--h-sm)';
+  input.style.padding = '0 var(--sp-2)';
   wrap.replaceChild(input, titleEl);
   chatRenameState = { chatId: chatId };
   input.focus();
@@ -1516,10 +1509,11 @@ function buildChrome() {
   if (chatSidebarEl && sidebarChats && !chatSearchWrap) {
     chatSearchWrap = document.createElement('div');
     chatSearchWrap.className = 'model-search-bar';
-    chatSearchWrap.style.margin = '10px 10px 0';
+    chatSearchWrap.style.margin = 'var(--sp-2) var(--sp-2) 0';
     chatSearchWrap.innerHTML = SEARCH_ICON;
     chatSearchInput = document.createElement('input');
     chatSearchInput.type = 'text';
+    chatSearchInput.className = 'input';
     chatSearchInput.placeholder = ct('search_chats');
     chatSearchInput.setAttribute('aria-label', ct('search_chats'));
     chatSearchInput.setAttribute('autocomplete', 'off');
@@ -1559,10 +1553,10 @@ function buildChrome() {
     if (header) {
       chatUndoButton = document.createElement('button');
       chatUndoButton.type = 'button';
-      chatUndoButton.className = 'btn-icon';
+      chatUndoButton.className = 'btn-icon btn btn-ghost btn-ic btn-sm';
       chatUndoButton.style.display = 'none';
       chatUndoButton.style.marginLeft = 'auto';
-      chatUndoButton.style.marginRight = '6px';
+      chatUndoButton.style.marginRight = 'var(--sp-1)';
       chatUndoButton.title = ct('undo');
       chatUndoButton.setAttribute('aria-label', ct('undo'));
       chatUndoButton.innerHTML = UNDO_ICON;
@@ -1575,14 +1569,13 @@ function buildChrome() {
     chatViewEl.style.position = 'relative';
     chatScrollButton = document.createElement('button');
     chatScrollButton.type = 'button';
-    chatScrollButton.className = 'btn-icon';
+    chatScrollButton.className = 'btn-icon btn btn-secondary btn-ic';
     chatScrollButton.style.position = 'absolute';
-    chatScrollButton.style.right = '18px';
-    chatScrollButton.style.bottom = '92px';
-    chatScrollButton.style.zIndex = '25';
+    chatScrollButton.style.right = 'var(--sp-4)';
+    chatScrollButton.style.bottom = 'var(--sp-9)';
+    chatScrollButton.style.zIndex = 'var(--z-nav)';
     chatScrollButton.style.display = 'none';
-    chatScrollButton.style.boxShadow = 'var(--shadow)';
-    chatScrollButton.style.borderColor = 'var(--accent-blue)';
+    chatScrollButton.style.boxShadow = 'var(--shadow-md)';
     chatScrollButton.title = ct('scroll_bottom');
     chatScrollButton.setAttribute('aria-label', ct('scroll_bottom'));
     chatScrollButton.innerHTML = DOWN_ICON;

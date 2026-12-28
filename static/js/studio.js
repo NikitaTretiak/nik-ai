@@ -25,7 +25,7 @@ const STUDIO_CURATED = [
   {
     match: ['black-forest-labs/flux.1-schnell', 'flux', 'flux-schnell'],
     name: 'Flux Schnell',
-    icon: '⚡',
+    icon: 'i-zap',
     provider: 'Black Forest Labs',
     desc_ru: 'Фотореализм, точная анатомия и сложная композиция при высокой скорости.',
     desc_en: 'Photorealism, accurate anatomy and complex composition at high speed.',
@@ -34,7 +34,7 @@ const STUDIO_CURATED = [
   {
     match: ['tongyi-mai/z-image-turbo', 'z-image-turbo', 'wan-image'],
     name: 'Z-Image Turbo',
-    icon: '✨',
+    icon: 'i-star',
     provider: 'Tongyi',
     desc_ru: 'Быстрый турбо-рендер для ярких сцен, пейзажей и визуальных эффектов.',
     desc_en: 'Fast turbo render for vibrant scenes, landscapes and visual effects.',
@@ -43,7 +43,7 @@ const STUDIO_CURATED = [
   {
     match: ['hotshotco/hotshot-xl', 'hotshot-xl'],
     name: 'Hotshot XL',
-    icon: '🎞️',
+    icon: 'i-film',
     provider: 'Hotshot',
     desc_ru: 'Анимированные кадры 512×512 в формате GIF для коротких петель.',
     desc_en: 'Animated 512×512 GIF frames for short looping motion.',
@@ -52,7 +52,7 @@ const STUDIO_CURATED = [
   {
     match: ['community/sharktide/inferenceport-ai-image-ultra', 'sharktide/inferenceport-ai-image-ultra'],
     name: 'InferencePort Image Ultra',
-    icon: '🦈',
+    icon: 'i-users',
     provider: 'Sharktide',
     desc_ru: 'Сообщественный ультра-рендер с кинематографичным светом и детализацией.',
     desc_en: 'Community ultra-render with cinematic lighting and fine detail.',
@@ -61,7 +61,7 @@ const STUDIO_CURATED = [
   {
     match: ['community/sharktide/inferenceport-ai-lightning-image-turbo', 'sharktide/inferenceport-ai-lightning-image-turbo'],
     name: 'InferencePort Lightning Turbo',
-    icon: '🦈',
+    icon: 'i-users',
     provider: 'Sharktide',
     desc_ru: 'Сверхскоростная сообщественная генерация артов и концептов.',
     desc_en: 'High-speed community generation of art and concepts.',
@@ -69,21 +69,21 @@ const STUDIO_CURATED = [
   }
 ];
 
-const S_ICON_SPARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
-const S_ICON_STOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
-const S_ICON_STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
-const S_ICON_DOWNLOAD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>';
-const S_ICON_TRASH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14z"/></svg>';
-const S_ICON_COPY = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
-const S_ICON_WAND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8l1.4 1.4M17.8 6.2l1.4-1.4M3 21l9-9M12.2 6.2l-1.4-1.4"/></svg>';
-const S_ICON_EXPAND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
-const S_ICON_LEFT = '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>';
-const S_ICON_RIGHT = '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
-const S_ICON_ALERT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>';
-const S_ICON_SEARCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
-const S_ICON_DICE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.2"/><circle cx="15.5" cy="15.5" r="1.2"/><circle cx="12" cy="12" r="1.2"/></svg>';
-const S_ICON_LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
-const S_ICON_UNLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>';
+const S_ICON_SPARK = '<svg class="ic ic-16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg>';
+const S_ICON_STOP = '<svg class="ic ic-16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-square"/></svg>';
+const S_ICON_STAR = '<svg class="ic ic-16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg>';
+const S_ICON_DOWNLOAD = '<svg class="ic ic-16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg>';
+const S_ICON_TRASH = '<svg class="ic ic-16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trash"/></svg>';
+const S_ICON_COPY = '<svg class="ic ic-16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+const S_ICON_WAND = '<svg class="ic ic-16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wand"/></svg>';
+const S_ICON_EXPAND = '<svg class="ic ic-16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-expand"/></svg>';
+const S_ICON_LEFT = '<svg class="ic ic-16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevron-left"/></svg>';
+const S_ICON_RIGHT = '<svg class="ic ic-16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevron-right"/></svg>';
+const S_ICON_ALERT = '<svg class="ic ic-24" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert-triangle"/></svg>';
+const S_ICON_SEARCH = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg>';
+const S_ICON_DICE = '<svg class="ic ic-16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-dice"/></svg>';
+const S_ICON_LOCK = '<svg class="ic ic-16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"/></svg>';
+const S_ICON_UNLOCK = '<svg class="ic ic-16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-unlock"/></svg>';
 
 const STUDIO_LEX = {
   ru: {
@@ -370,6 +370,13 @@ function st(key) {
 }
 
 function sNotify(message, isError, action) {
+  if (typeof toast === 'function') {
+    const refAction = action && typeof action.onClick === 'function'
+      ? { label: action.label, fn: action.onClick }
+      : null;
+    toast(isError ? 'error' : (refAction ? 'info' : 'success'), message, '', refAction);
+    return;
+  }
   if (typeof showToast === 'function') showToast(message, !!isError, action || null);
 }
 
@@ -397,6 +404,10 @@ function sPlural(key, n) {
 
 function sNumber(n) {
   return typeof formatNumber === 'function' ? formatNumber(n) : String(n);
+}
+
+function sIconSvg(icon, sizeClass) {
+  return '<svg class="ic' + (sizeClass ? ' ' + sizeClass : '') + '" viewBox="0 0 24 24" aria-hidden="true"><use href="#' + sEsc(icon) + '"/></svg>';
 }
 
 function sEl(tag, styles, text) {
@@ -473,7 +484,7 @@ function buildLiveStudioModel(entry) {
     id: entry.id,
     aliases: entry.aliases || [],
     name: title,
-    icon: curated ? curated.icon : (entry.community ? '🦈' : '🎨'),
+    icon: curated ? curated.icon : (entry.community ? 'i-users' : 'i-image'),
     provider: curated ? curated.provider : studioProviderLabel(entry),
     desc_ru: curated ? curated.desc_ru : (entry.description || title),
     desc_en: curated ? curated.desc_en : (entry.description || title),
@@ -840,16 +851,15 @@ function deriveItems() {
 function sSelect(styles) {
   const el = document.createElement('select');
   Object.assign(el.style, {
-    background: 'var(--bg-card)',
-    border: '1px solid var(--border-color)',
-    borderRadius: 'var(--radius-xs)',
-    color: 'var(--text-primary)',
+    background: 'var(--surface)',
+    border: '1px solid var(--control)',
+    borderRadius: 'var(--r-md)',
+    color: 'var(--text)',
     fontFamily: 'inherit',
-    fontSize: '0.78rem',
-    padding: '6px 8px',
-    minHeight: '32px',
-    cursor: 'pointer',
-    outline: 'none'
+    fontSize: 'var(--fs-sm)',
+    padding: '0 var(--sp-2)',
+    height: 'var(--h-sm)',
+    cursor: 'pointer'
   }, styles || {});
   return el;
 }
@@ -871,11 +881,14 @@ function sIconBtn(icon, label, handler, styles) {
   btn.setAttribute('aria-label', label);
   btn.innerHTML = icon;
   Object.assign(btn.style, {
-    border: '1px solid var(--border-color)',
-    borderRadius: '6px',
-    background: 'rgba(0, 0, 0, 0.45)',
-    color: '#ffffff',
-    padding: '5px'
+    border: '0',
+    borderRadius: 'var(--r-sm)',
+    background: 'transparent',
+    color: 'var(--text-2)',
+    padding: '0',
+    width: 'var(--h-sm)',
+    height: 'var(--h-sm)',
+    justifyContent: 'center'
   }, styles || {});
   btn.addEventListener('click', function (e) {
     e.stopPropagation();
@@ -886,12 +899,13 @@ function sIconBtn(icon, label, handler, styles) {
 
 function buildParams() {
   if (!studioControlsCard || studioParamsEl) return;
-  studioParamsEl = sEl('div', { display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'flex-end' });
+  studioParamsEl = sEl('div', { display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-3)', alignItems: 'flex-end' });
   studioParamsEl.className = 'studio-options-row';
 
-  const qualityGroup = sEl('div', { display: 'flex', alignItems: 'center', gap: '8px' });
+  const qualityGroup = sEl('div', { display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' });
   qualityGroup.className = 'studio-option-group';
-  const qualityLabel = sEl('label', { fontSize: '0.78rem', fontWeight: '600', color: 'var(--text-secondary)', whiteSpace: 'nowrap' });
+  const qualityLabel = sEl('label', { whiteSpace: 'nowrap' });
+  qualityLabel.className = 'settings-label';
   qualityLabel.dataset.studioLabel = 'quality';
   studioQualitySelectEl = sSelect();
   STUDIO_QUALITIES.forEach(function (q) {
@@ -909,9 +923,10 @@ function buildParams() {
   });
   qualityGroup.append(qualityLabel, studioQualitySelectEl);
 
-  const seedGroup = sEl('div', { display: 'flex', alignItems: 'center', gap: '6px' });
+  const seedGroup = sEl('div', { display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' });
   seedGroup.className = 'studio-option-group';
-  const seedLabel = sEl('label', { fontSize: '0.78rem', fontWeight: '600', color: 'var(--text-secondary)', whiteSpace: 'nowrap' });
+  const seedLabel = sEl('label', { whiteSpace: 'nowrap' });
+  seedLabel.className = 'settings-label';
   seedLabel.dataset.studioLabel = 'seed';
   studioSeedInputEl = document.createElement('input');
   studioSeedInputEl.type = 'number';
@@ -920,17 +935,12 @@ function buildParams() {
   studioSeedInputEl.step = '1';
   studioSeedInputEl.id = 'studio-seed-input';
   seedLabel.htmlFor = 'studio-seed-input';
+  studioSeedInputEl.className = 'input num';
   Object.assign(studioSeedInputEl.style, {
-    width: '104px',
-    background: 'var(--bg-card)',
-    border: '1px solid var(--border-color)',
-    borderRadius: 'var(--radius-xs)',
-    color: 'var(--text-primary)',
-    fontFamily: 'inherit',
-    fontSize: '16px',
-    padding: '6px 8px',
-    minHeight: '32px',
-    outline: 'none'
+    width: 'calc(var(--sp-9) + var(--sp-2))',
+    height: 'var(--h-sm)',
+    padding: '0 var(--sp-2)',
+    fontSize: 'var(--fs-body)'
   });
   studioSeedInputEl.value = String(isFinite(studioSeed) && studioSeed >= 0 ? studioSeed : 0);
   studioSeedInputEl.addEventListener('input', function () {
@@ -942,18 +952,19 @@ function buildParams() {
     studioSeed = Math.floor(Math.random() * 1000000);
     studioSeedInputEl.value = String(studioSeed);
     storage.set(STUDIO_SEED_KEY, String(studioSeed));
-  }, { background: 'var(--bg-card)', color: 'var(--text-secondary)', borderColor: 'var(--border-color)' });
+  });
   diceBtn.dataset.studioLabel = 'seed_random';
   studioSeedLockBtn = sIconBtn(S_ICON_UNLOCK, st('seed_lock'), function () {
     studioSeedLock = !studioSeedLock;
     storage.set(STUDIO_SEED_LOCK_KEY, studioSeedLock ? '1' : '0');
     syncSeedLock();
-  }, { background: 'var(--bg-card)', color: 'var(--text-secondary)', borderColor: 'var(--border-color)' });
+  });
   seedGroup.append(seedLabel, studioSeedInputEl, diceBtn, studioSeedLockBtn);
 
-  const negativeGroup = sEl('div', { display: 'flex', alignItems: 'center', gap: '8px', flex: '1', minWidth: '220px' });
+  const negativeGroup = sEl('div', { display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', flex: '1', minWidth: 'calc(var(--sp-10) + var(--sp-9))' });
   negativeGroup.className = 'studio-option-group';
-  const negativeLabel = sEl('label', { fontSize: '0.78rem', fontWeight: '600', color: 'var(--text-secondary)', whiteSpace: 'nowrap' });
+  const negativeLabel = sEl('label', { whiteSpace: 'nowrap' });
+  negativeLabel.className = 'settings-label';
   negativeLabel.dataset.studioLabel = 'negative';
   studioNegativeEl = document.createElement('input');
   studioNegativeEl.type = 'text';
@@ -961,18 +972,13 @@ function buildParams() {
   studioNegativeEl.value = studioNegative;
   studioNegativeEl.id = 'studio-negative-input';
   negativeLabel.htmlFor = 'studio-negative-input';
+  studioNegativeEl.className = 'input';
   Object.assign(studioNegativeEl.style, {
     flex: '1',
-    minWidth: '120px',
-    background: 'var(--bg-card)',
-    border: '1px solid var(--border-color)',
-    borderRadius: 'var(--radius-xs)',
-    color: 'var(--text-primary)',
-    fontFamily: 'inherit',
-    fontSize: '16px',
-    padding: '6px 10px',
-    minHeight: '32px',
-    outline: 'none'
+    minWidth: 'calc(var(--sp-9) + var(--sp-5))',
+    height: 'var(--h-sm)',
+    padding: '0 var(--sp-3)',
+    fontSize: 'var(--fs-body)'
   });
   studioNegativeEl.addEventListener('input', function () {
     studioNegative = studioNegativeEl.value;
@@ -980,7 +986,8 @@ function buildParams() {
   });
   negativeGroup.append(negativeLabel, studioNegativeEl);
 
-  studioSizeHintEl = sEl('span', { fontSize: '0.72rem', color: 'var(--text-muted)', whiteSpace: 'nowrap', marginLeft: 'auto' });
+  studioSizeHintEl = sEl('span', { whiteSpace: 'nowrap', marginLeft: 'auto' });
+  studioSizeHintEl.className = 'caption num';
   studioSizeHintEl.setAttribute('aria-live', 'polite');
 
   studioParamsEl.append(qualityGroup, seedGroup, negativeGroup, studioSizeHintEl);
@@ -996,8 +1003,8 @@ function syncSeedLock() {
   studioSeedLockBtn.title = label;
   studioSeedLockBtn.setAttribute('aria-label', label);
   studioSeedLockBtn.setAttribute('aria-pressed', studioSeedLock ? 'true' : 'false');
-  studioSeedLockBtn.style.color = studioSeedLock ? 'var(--accent-blue)' : 'var(--text-secondary)';
-  studioSeedLockBtn.style.borderColor = studioSeedLock ? 'var(--accent-blue)' : 'var(--border-color)';
+  studioSeedLockBtn.style.color = studioSeedLock ? 'var(--accent)' : 'var(--text-2)';
+  studioSeedLockBtn.style.background = studioSeedLock ? 'var(--accent-soft)' : 'transparent';
 }
 
 function syncSizeHint() {
@@ -1008,14 +1015,15 @@ function syncSizeHint() {
 
 function buildToolbar() {
   if (!studioGallerySection || !studioGridEl || studioToolbarEl) return;
-  studioToolbarEl = sEl('div', { display: 'flex', flexDirection: 'column', gap: '8px' });
+  studioToolbarEl = sEl('div', { display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' });
 
-  const searchRow = sEl('div', { display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' });
-  const searchWrap = sEl('div', { flex: '1', minWidth: '200px' });
+  const searchRow = sEl('div', { display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap', alignItems: 'center' });
+  const searchWrap = sEl('div', { flex: '1', minWidth: 'calc(var(--sp-10) + var(--sp-8) + var(--sp-2))' });
   searchWrap.className = 'model-search-bar';
   searchWrap.innerHTML = S_ICON_SEARCH;
   studioSearchEl = document.createElement('input');
   studioSearchEl.type = 'text';
+  studioSearchEl.className = 'input';
   studioSearchEl.value = studioView.query;
   studioSearchEl.setAttribute('autocomplete', 'off');
   studioSearchEl.setAttribute('spellcheck', 'false');
@@ -1043,7 +1051,7 @@ function buildToolbar() {
     renderStudioGallery();
   });
 
-  studioModelFilterEl = sSelect({ maxWidth: '190px' });
+  studioModelFilterEl = sSelect({ maxWidth: 'calc(var(--sp-10) + var(--sp-8))' });
   studioModelFilterEl.addEventListener('change', function () {
     studioView.model = studioModelFilterEl.value;
     persistView();
@@ -1059,7 +1067,7 @@ function buildToolbar() {
 
   searchRow.append(searchWrap, studioSortEl, studioModelFilterEl, studioRatioFilterEl);
 
-  const pillsRow = sEl('div', { display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' });
+  const pillsRow = sEl('div', { display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap', alignItems: 'center' });
   studioFavPillEl = sPill(st('favorites'), function () {
     studioView.favorites = !studioView.favorites;
     persistView();
@@ -1068,21 +1076,22 @@ function buildToolbar() {
   studioResetPillEl = sPill(st('reset_filters'), resetStudioFilters);
   studioUndoChipEl = sPill(st('undo'), performStudioUndo);
   studioUndoChipEl.style.display = 'none';
-  studioUndoChipEl.style.borderColor = 'var(--accent-blue)';
-  studioUndoChipEl.style.color = 'var(--accent-blue)';
-  studioCountEl = sEl('span', { fontSize: '0.72rem', color: 'var(--text-muted)', marginLeft: 'auto' });
+  studioUndoChipEl.style.color = 'var(--accent)';
+  studioUndoChipEl.style.background = 'var(--accent-soft)';
+  studioCountEl = sEl('span', { marginLeft: 'auto' });
+  studioCountEl.className = 'caption num';
   studioCountEl.setAttribute('aria-live', 'polite');
   pillsRow.append(studioFavPillEl, studioResetPillEl, studioUndoChipEl, studioCountEl);
 
   studioBulkBarEl = sEl('div', {
     display: 'none',
-    gap: '6px',
+    gap: 'var(--sp-2)',
     flexWrap: 'wrap',
     alignItems: 'center',
-    padding: '8px 10px',
-    border: '1px solid var(--accent-blue)',
-    borderRadius: 'var(--radius-xs)',
-    background: 'var(--bg-active)'
+    padding: 'var(--sp-2) var(--sp-3)',
+    border: '1px solid var(--accent)',
+    borderRadius: 'var(--r-md)',
+    background: 'var(--accent-soft)'
   });
 
   studioToolbarEl.append(searchRow, pillsRow, studioBulkBarEl);
@@ -1121,12 +1130,12 @@ function refreshToolbarLabels() {
     studioRatioFilterEl.value = studioView.ratio;
   }
   if (studioFavPillEl) {
-    studioFavPillEl.textContent = '★ ' + st('favorites');
+    studioFavPillEl.textContent = st('favorites');
     studioFavPillEl.classList.toggle('active', studioView.favorites);
     studioFavPillEl.setAttribute('aria-pressed', studioView.favorites ? 'true' : 'false');
   }
   if (studioResetPillEl) studioResetPillEl.textContent = st('reset_filters');
-  if (studioUndoChipEl) studioUndoChipEl.textContent = '↺ ' + st('undo');
+  if (studioUndoChipEl) studioUndoChipEl.textContent = st('undo');
   if (studioParamsEl) {
     Array.prototype.forEach.call(studioParamsEl.querySelectorAll('[data-studio-label]'), function (el) {
       const key = el.dataset.studioLabel;
@@ -1208,7 +1217,9 @@ function renderBulkBar(items) {
   }
   const list = items || deriveItems();
   studioBulkBarEl.style.display = 'flex';
-  studioBulkBarEl.appendChild(sEl('span', { fontSize: '0.76rem', fontWeight: '600', color: 'var(--text-primary)' }, st('selected_count') + ': ' + sNumber(studioSelected.size)));
+  const bulkCount = sEl('span', { fontWeight: 'var(--fw-semibold)', color: 'var(--text)' }, st('selected_count') + ': ' + sNumber(studioSelected.size));
+  bulkCount.className = 'small';
+  studioBulkBarEl.appendChild(bulkCount);
   studioBulkBarEl.appendChild(sPill(st('select_all'), function () {
     list.forEach(function (item) { studioSelected.add(item.id); });
     renderStudioGallery();
@@ -1221,8 +1232,8 @@ function renderBulkBar(items) {
     renderStudioGallery();
   }));
   const removePill = sPill(st('delete_selected'), deleteSelected);
-  removePill.style.borderColor = 'var(--error)';
-  removePill.style.color = 'var(--error)';
+  removePill.style.color = 'var(--danger)';
+  removePill.style.background = 'var(--danger-soft)';
   studioBulkBarEl.appendChild(removePill);
   studioBulkBarEl.appendChild(sPill(st('clear_selection'), function () {
     studioSelected.clear();
@@ -1238,25 +1249,33 @@ function buildEmpty() {
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: '10px',
-    padding: '38px 20px',
+    gap: 'var(--sp-3)',
+    padding: 'var(--sp-7) var(--sp-5)',
     textAlign: 'center',
-    border: '1px dashed var(--border-color)',
-    borderRadius: 'var(--radius)',
-    background: 'var(--bg-secondary)'
+    border: '1px dashed var(--border-strong)',
+    borderRadius: 'var(--r-lg)',
+    background: 'var(--surface)'
   });
-  const mark = sEl('div', { fontSize: '2rem', lineHeight: '1' }, filtered ? '🔍' : '🎨');
+  const mark = sEl('div', { color: 'var(--text-3)' });
+  mark.innerHTML = sIconSvg(filtered ? 'i-search' : 'i-image', 'ic-24');
   mark.setAttribute('aria-hidden', 'true');
-  const title = sEl('div', { fontSize: '0.95rem', fontWeight: '700', color: 'var(--text-primary)' }, filtered ? st('nothing_found') : st('empty_title'));
-  const body = sEl('div', { fontSize: '0.8rem', color: 'var(--text-secondary)', maxWidth: '420px' }, filtered ? st('nothing_found_body') : st('empty_body'));
+  const title = sEl('div', null, filtered ? st('nothing_found') : st('empty_title'));
+  title.className = 'title';
+  const body = sEl('div', { maxWidth: 'var(--measure)' }, filtered ? st('nothing_found_body') : st('empty_body'));
+  body.className = 'caption';
   wrap.append(mark, title, body);
-  wrap.appendChild(sPill(filtered ? st('reset_filters') : st('empty_action'), function () {
+  const emptyAction = document.createElement('button');
+  emptyAction.type = 'button';
+  emptyAction.className = 'btn btn-primary btn-sm';
+  emptyAction.textContent = filtered ? st('reset_filters') : st('empty_action');
+  emptyAction.addEventListener('click', function () {
     if (filtered) {
       resetStudioFilters();
       return;
     }
     if (studioPromptEl) studioPromptEl.focus();
-  }));
+  });
+  wrap.appendChild(emptyAction);
   return wrap;
 }
 
@@ -1283,8 +1302,7 @@ function buildCard(item) {
   card.draggable = manual;
   if (manual && !sTouchUi()) card.title = st('drag_hint');
   if (studioSelected.has(item.id)) {
-    card.style.borderColor = 'var(--accent-blue)';
-    card.style.boxShadow = '0 0 0 2px var(--accent-blue) inset';
+    card.style.borderColor = 'var(--accent)';
   }
 
   const img = document.createElement('img');
@@ -1296,22 +1314,22 @@ function buildCard(item) {
   img.addEventListener('error', function () { showCardError(card, item); });
   card.appendChild(img);
 
-  const badge = sEl('span', { color: '#ffffff', maxWidth: 'calc(100% - 76px)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }, sModelLabel(item.model) + ' • ' + item.ratio);
+  const badge = sEl('span', { maxWidth: 'calc(100% - var(--sp-9))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }, sModelLabel(item.model) + ' • ' + item.ratio);
   badge.className = 'studio-card-badge';
   card.appendChild(badge);
 
   const selectWrap = sEl('label', {
     position: 'absolute',
-    top: '6px',
-    right: '6px',
-    width: '24px',
-    height: '24px',
+    top: 'var(--sp-2)',
+    right: 'var(--sp-2)',
+    width: 'var(--sp-5)',
+    height: 'var(--sp-5)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: '6px',
-    background: 'rgba(0, 0, 0, 0.55)',
-    border: '1px solid rgba(255, 255, 255, 0.2)',
+    borderRadius: 'var(--r-sm)',
+    background: 'var(--surface)',
+    border: '1px solid var(--border)',
     cursor: 'pointer',
     zIndex: '6'
   });
@@ -1320,7 +1338,7 @@ function buildCard(item) {
   checkbox.type = 'checkbox';
   checkbox.checked = studioSelected.has(item.id);
   checkbox.setAttribute('aria-label', st('select_item'));
-  checkbox.style.accentColor = 'var(--accent-blue)';
+  checkbox.style.accentColor = 'var(--accent)';
   checkbox.style.cursor = 'pointer';
   checkbox.addEventListener('click', function (e) { e.stopPropagation(); });
   checkbox.addEventListener('keydown', function (e) { e.stopPropagation(); });
@@ -1337,17 +1355,18 @@ function buildCard(item) {
     toggleFavorite(item.id);
   }, {
     position: 'absolute',
-    top: '6px',
-    right: '36px',
-    width: '24px',
-    height: '24px',
+    top: 'var(--sp-2)',
+    right: 'calc(var(--sp-2) + var(--sp-5) + var(--sp-1))',
+    width: 'var(--sp-5)',
+    height: 'var(--sp-5)',
     justifyContent: 'center',
     zIndex: '6',
-    color: item.favorite ? 'var(--warning)' : '#ffffff',
-    borderColor: item.favorite ? 'var(--warning)' : 'rgba(255, 255, 255, 0.2)'
+    background: 'var(--surface)',
+    border: '1px solid var(--border)',
+    color: item.favorite ? 'var(--warning)' : 'var(--text-2)'
   });
   favBtn.setAttribute('aria-pressed', item.favorite ? 'true' : 'false');
-  if (item.favorite) favBtn.querySelector('svg').setAttribute('fill', 'currentColor');
+  if (item.favorite) favBtn.querySelector('svg').style.fill = 'currentColor';
   card.appendChild(favBtn);
 
   const overlay = sEl('div');
@@ -1358,7 +1377,7 @@ function buildCard(item) {
   prompt.textContent = item.prompt || '—';
   overlay.appendChild(prompt);
 
-  const actions = sEl('div', { display: 'flex', gap: '4px', flexWrap: 'wrap' });
+  const actions = sEl('div', { display: 'flex', gap: 'var(--sp-1)', flexWrap: 'wrap' });
   actions.appendChild(sIconBtn(S_ICON_EXPAND, st('open_item'), function () { openLightbox(item.id); }));
   actions.appendChild(sIconBtn(S_ICON_WAND, st('reuse_prompt'), function () { reusePrompt(item); }));
   actions.appendChild(sIconBtn(S_ICON_COPY, st('copy_prompt'), function () { copyPrompt(item); }));
@@ -1368,7 +1387,7 @@ function buildCard(item) {
     actions.appendChild(sIconBtn(S_ICON_RIGHT, st('move_right'), function () { moveStudioItem(item.id, 1); }));
   }
   const delBtn = sIconBtn(S_ICON_TRASH, st('delete_item'), function () { deleteItem(item.id); });
-  delBtn.style.borderColor = 'rgba(248, 113, 113, 0.5)';
+  delBtn.style.color = 'var(--danger)';
   actions.appendChild(delBtn);
   overlay.appendChild(actions);
   card.appendChild(overlay);
@@ -1408,7 +1427,7 @@ function buildCard(item) {
       if (!studioDragId || studioDragId === item.id) return;
       e.preventDefault();
       if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
-      card.style.outline = '2px dashed var(--accent-blue)';
+      card.style.outline = '2px dashed var(--accent)';
     });
     card.addEventListener('dragleave', function () { card.style.outline = ''; });
     card.addEventListener('drop', function (e) {
@@ -1433,17 +1452,18 @@ function showCardError(card, item) {
   card.style.cursor = 'default';
   const box = sEl('div');
   box.className = 'studio-card-loading';
-  box.style.padding = '14px';
+  box.style.padding = 'var(--sp-3)';
   box.style.textAlign = 'center';
-  const icon = sEl('div', { color: 'var(--error)', width: '26px', height: '26px' });
+  const icon = sEl('div', { color: 'var(--danger)' });
   icon.innerHTML = S_ICON_ALERT;
-  const text = sEl('div', { fontSize: '0.76rem', color: 'var(--text-secondary)' }, st('load_failed'));
-  const row = sEl('div', { display: 'flex', gap: '6px', flexWrap: 'wrap', justifyContent: 'center' });
+  const text = sEl('div', null, st('load_failed'));
+  text.className = 'caption';
+  const row = sEl('div', { display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap', justifyContent: 'center' });
   row.appendChild(sPill(st('retry_load'), function () { renderStudioGallery(); }));
   row.appendChild(sPill(st('regenerate'), function () { reusePrompt(item, true); }));
   const del = sPill(st('delete_item'), function () { deleteItem(item.id); });
-  del.style.borderColor = 'var(--error)';
-  del.style.color = 'var(--error)';
+  del.style.color = 'var(--danger)';
+  del.style.background = 'var(--danger-soft)';
   row.appendChild(del);
   box.append(icon, text, row);
   box.addEventListener('click', function (e) { e.stopPropagation(); });
@@ -1453,13 +1473,14 @@ function showCardError(card, item) {
 function buildLoadingCard() {
   const card = sEl('div');
   card.className = 'studio-card';
-  card.style.borderColor = 'var(--accent-blue)';
+  card.style.borderColor = 'var(--accent)';
   const box = sEl('div');
   box.className = 'studio-card-loading';
   const spinner = sEl('div');
   spinner.className = 'studio-spinner';
-  const label = sEl('span', null, st('generating'));
-  const timer = sEl('span', { fontSize: '0.72rem', color: 'var(--text-muted)' }, '0 ' + st('elapsed'));
+  const label = sEl('span', null, st('loading'));
+  const timer = sEl('span', null, '0 ' + st('elapsed'));
+  timer.className = 'caption num';
   const cancel = sPill(st('cancel'), stopStudioGeneration);
   box.append(spinner, label, timer, cancel);
   card.appendChild(box);
@@ -1498,15 +1519,16 @@ function restoreGenerationParams(params) {
 function buildGenerationErrorCard(message, params) {
   const card = sEl('div');
   card.className = 'studio-card';
-  card.style.borderColor = 'var(--error)';
+  card.style.borderColor = 'var(--danger)';
   const box = sEl('div');
   box.className = 'studio-card-loading';
-  box.style.padding = '14px';
+  box.style.padding = 'var(--sp-3)';
   box.style.textAlign = 'center';
-  const icon = sEl('div', { color: 'var(--error)', width: '26px', height: '26px' });
+  const icon = sEl('div', { color: 'var(--danger)' });
   icon.innerHTML = S_ICON_ALERT;
-  const text = sEl('div', { fontSize: '0.76rem', color: 'var(--text-secondary)', maxHeight: '96px', overflow: 'auto' }, message);
-  const row = sEl('div', { display: 'flex', gap: '6px', flexWrap: 'wrap', justifyContent: 'center' });
+  const text = sEl('div', { maxHeight: 'var(--sp-9)', overflow: 'auto' }, message);
+  text.className = 'caption';
+  const row = sEl('div', { display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap', justifyContent: 'center' });
   row.appendChild(sPill(st('retry_generation'), function () {
     studioErrorCard = null;
     restoreGenerationParams(params);
@@ -1724,41 +1746,42 @@ function buildLightboxChrome() {
     studioLightboxPrompt.style.display = 'block';
     studioLightboxPrompt.style.webkitLineClamp = 'unset';
     studioLightboxPrompt.style.overflow = 'visible';
-    studioLightboxPrompt.style.maxHeight = '96px';
+    studioLightboxPrompt.style.maxHeight = 'var(--sp-9)';
     studioLightboxPrompt.style.overflowY = 'auto';
   }
-  studioLightboxErrorEl = sEl('div', { display: 'none', alignItems: 'center', gap: '8px', flexWrap: 'wrap', fontSize: '0.78rem', color: 'var(--error)' });
+  studioLightboxErrorEl = sEl('div', { display: 'none', alignItems: 'center', gap: 'var(--sp-2)', flexWrap: 'wrap', color: 'var(--danger)' });
+  studioLightboxErrorEl.className = 'caption';
   const errorText = sEl('span', null, st('load_failed'));
   errorText.dataset.studioError = '1';
   const errorRetry = sPill(st('retry_load'), retryLightboxImage);
   errorRetry.dataset.studioErrorRetry = '1';
   studioLightboxErrorEl.append(errorText, errorRetry);
-  studioLightboxMetaEl = sEl('div', { display: 'flex', flexWrap: 'wrap', gap: '6px' });
-  studioLightboxActionsEl = sEl('div', { display: 'flex', flexWrap: 'wrap', gap: '6px' });
+  studioLightboxMetaEl = sEl('div', { display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-2)' });
+  studioLightboxActionsEl = sEl('div', { display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-2)' });
   studioLightboxContent.append(studioLightboxErrorEl, studioLightboxMetaEl, studioLightboxActionsEl);
 
   const navStyle = {
     position: 'absolute',
     top: '50%',
     transform: 'translateY(-50%)',
-    width: '34px',
-    height: '34px',
+    width: 'var(--h-lg)',
+    height: 'var(--h-lg)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: '50%',
-    background: 'rgba(0, 0, 0, 0.6)',
-    border: '1px solid var(--border-color)',
-    color: '#ffffff',
+    borderRadius: 'var(--r-full)',
+    background: 'var(--surface)',
+    border: '1px solid var(--border)',
+    color: 'var(--text-2)',
     cursor: 'pointer',
     zIndex: '12',
     padding: '0'
   };
-  studioLightboxPrevBtn = sEl('button', Object.assign({}, navStyle, { left: '10px' }));
+  studioLightboxPrevBtn = sEl('button', Object.assign({}, navStyle, { left: 'var(--sp-2)' }));
   studioLightboxPrevBtn.type = 'button';
   studioLightboxPrevBtn.innerHTML = S_ICON_LEFT;
   studioLightboxPrevBtn.addEventListener('click', function () { navigateLightbox(-1); });
-  studioLightboxNextBtn = sEl('button', Object.assign({}, navStyle, { right: '10px' }));
+  studioLightboxNextBtn = sEl('button', Object.assign({}, navStyle, { right: 'var(--sp-2)' }));
   studioLightboxNextBtn.type = 'button';
   studioLightboxNextBtn.innerHTML = S_ICON_RIGHT;
   studioLightboxNextBtn.addEventListener('click', function () { navigateLightbox(1); });
@@ -1816,7 +1839,7 @@ function syncLightbox(items) {
   }
   if (studioLightboxActionsEl) {
     studioLightboxActionsEl.innerHTML = '';
-    studioLightboxFavBtn = sPill((item.favorite ? '★ ' : '☆ ') + (item.favorite ? st('remove_favorite') : st('add_favorite')), function () {
+    studioLightboxFavBtn = sPill(item.favorite ? st('remove_favorite') : st('add_favorite'), function () {
       if (studioLightboxTransient) return;
       toggleFavorite(item.id);
     });
@@ -1834,8 +1857,8 @@ function syncLightbox(items) {
     );
     if (!studioLightboxTransient) {
       const del = sPill(st('delete_item'), function () { deleteItem(item.id); });
-      del.style.borderColor = 'var(--error)';
-      del.style.color = 'var(--error)';
+      del.style.color = 'var(--danger)';
+      del.style.background = 'var(--danger-soft)';
       studioLightboxActionsEl.appendChild(del);
     }
   }
@@ -1939,11 +1962,11 @@ function closeStudioModelPicker() {
 
 function studioStatusChips(model) {
   const chips = [];
-  if (model.paidOnly) chips.push(st('paid'));
-  if (model.health === 'degraded') chips.push(st('health_degraded'));
-  if (model.health === 'down') chips.push(st('health_down'));
-  return chips.map(function (text) {
-    return '<span class="model-tag" style="color:var(--warning);border-color:var(--warning)">' + sEsc(text) + '</span>';
+  if (model.paidOnly) chips.push({ text: st('paid'), cls: 'badge badge-accent' });
+  if (model.health === 'degraded') chips.push({ text: st('health_degraded'), cls: 'badge badge-danger' });
+  if (model.health === 'down') chips.push({ text: st('health_down'), cls: 'badge badge-danger' });
+  return chips.map(function (chip) {
+    return '<span class="' + chip.cls + '">' + sEsc(chip.text) + '</span>';
   }).join('');
 }
 
@@ -1958,12 +1981,11 @@ function renderStudioModelCards() {
     studioModelsStatusEl = sEl('div', {
       display: 'none',
       alignItems: 'center',
-      gap: '8px',
+      gap: 'var(--sp-2)',
       flexWrap: 'wrap',
-      fontSize: '0.74rem',
-      color: 'var(--text-secondary)',
-      marginBottom: '8px'
+      marginBottom: 'var(--sp-2)'
     });
+    studioModelsStatusEl.className = 'caption';
     studioModelsStatusEl.setAttribute('aria-live', 'polite');
     grid.parentNode.insertBefore(studioModelsStatusEl, grid);
   }
@@ -1973,7 +1995,7 @@ function renderStudioModelCards() {
     studioModelsStatusEl.appendChild(sEl('span', null, st('catalog_loading')));
   } else if (studioModelsLiveState === 'error') {
     studioModelsStatusEl.style.display = 'flex';
-    studioModelsStatusEl.appendChild(sEl('span', { color: 'var(--error)' }, st('catalog_error')));
+    studioModelsStatusEl.appendChild(sEl('span', { color: 'var(--danger)' }, st('catalog_error')));
     studioModelsStatusEl.appendChild(sPill(st('retry'), function () { hydrateStudioModels(true); }));
   } else {
     studioModelsStatusEl.style.display = 'none';
@@ -1992,7 +2014,7 @@ function renderStudioModelCards() {
     const tags = model.tags.map(function (tag) { return '<span class="model-tag">' + sEsc(tag) + '</span>'; }).join('') + studioStatusChips(model);
     card.innerHTML =
       '<div class="studio-model-card-header">' +
-      '<div class="studio-model-card-title"><span aria-hidden="true">' + sEsc(model.icon) + '</span><span>' + sEsc(model.name) + '</span></div>' +
+      '<div class="studio-model-card-title"><span aria-hidden="true">' + sIconSvg(model.icon) + '</span><span>' + sEsc(model.name) + '</span></div>' +
       '<span class="studio-model-card-badge">' + sEsc(model.provider) + '</span>' +
       '</div>' +
       '<div class="studio-model-card-desc">' + sEsc(desc) + '</div>' +
@@ -2026,7 +2048,7 @@ function updateStudioModelButton() {
   const nameSpan = document.getElementById('studio-model-name');
   const model = findStudioModel(currentStudioModel) || studioModelsCatalog[0];
   if (!model) return;
-  if (iconSpan) iconSpan.textContent = model.icon;
+  if (iconSpan) iconSpan.innerHTML = sIconSvg(model.icon, 'ic-16');
   if (nameSpan) nameSpan.textContent = model.name;
   const btn = document.getElementById('studio-model-btn');
   if (btn) {
@@ -2045,7 +2067,7 @@ function syncGenerateButton() {
   }
   const label = isGeneratingImage ? st('stop') : st('generate');
   if (studioBtnTextEl && studioBtnTextEl.textContent !== label) studioBtnTextEl.textContent = label;
-  studioGenerateBtn.style.background = isGeneratingImage ? 'var(--error)' : '';
+  studioGenerateBtn.style.background = isGeneratingImage ? 'var(--danger)' : '';
   studioGenerateBtn.disabled = !isGeneratingImage && !prompt;
   studioGenerateBtn.title = label;
   studioGenerateBtn.setAttribute('aria-label', label);

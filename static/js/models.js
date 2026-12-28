@@ -1,14 +1,14 @@
 const MODEL_KEY = 'nikitaai_model';
 const MODEL_CATEGORIES = ['all', 'flagship', 'reasoning', 'fast', 'code', 'community'];
 const MODEL_SEARCH_DEBOUNCE = 120;
-const MODEL_CHECK_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
-const MODEL_CLEAR_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+const MODEL_CHECK_ICON = '<svg class="ic ic-16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+const MODEL_CLEAR_ICON = '<svg class="ic ic-16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>';
 
 const MODEL_CURATED = [
   {
     match: ['deepseek/deepseek-v4.1-flash', 'deepseek'],
     name: 'DeepSeek V4.1 Flash',
-    icon: '⚡',
+    icon: 'i-zap',
     provider: 'DeepSeek',
     category: ['reasoning', 'fast', 'flagship'],
     desc_ru: 'Сверхбыстрая модель с блоком рассуждений для сложных задач и длинного контекста.',
@@ -18,7 +18,7 @@ const MODEL_CURATED = [
   {
     match: ['openai/gpt-5.4', 'openai', 'gpt-5.6-sol'],
     name: 'GPT-5.4',
-    icon: '☀️',
+    icon: 'i-sun',
     provider: 'OpenAI',
     category: ['flagship', 'reasoning'],
     desc_ru: 'Флагманский интеллект OpenAI для сложной логики, аналитики и точных ответов.',
@@ -28,7 +28,7 @@ const MODEL_CURATED = [
   {
     match: ['openai/gpt-5.4-nano', 'openai-fast'],
     name: 'GPT-5.4 Nano',
-    icon: '🤖',
+    icon: 'i-bot',
     provider: 'OpenAI',
     category: ['fast'],
     desc_ru: 'Компактная и экономичная модель для повседневных диалогов и коротких запросов.',
@@ -38,7 +38,7 @@ const MODEL_CURATED = [
   {
     match: ['anthropic/claude-sonnet-4.6', 'claude-sonnet-5', 'claude'],
     name: 'Claude Sonnet 4.6',
-    icon: '🎭',
+    icon: 'i-feather',
     provider: 'Anthropic',
     category: ['flagship', 'code'],
     desc_ru: 'Сильна в программировании, анализе больших документов и естественном стиле письма.',
@@ -48,7 +48,7 @@ const MODEL_CURATED = [
   {
     match: ['openai/gpt-oss-20b', 'gpt-oss'],
     name: 'GPT-OSS 20B',
-    icon: '🔓',
+    icon: 'i-unlock',
     provider: 'OpenAI',
     category: ['code', 'fast'],
     desc_ru: 'Открытая модель для лёгких задач, скриптов и рассуждений.',
@@ -58,7 +58,7 @@ const MODEL_CURATED = [
   {
     match: ['community/sharktide/inferenceport-ai-lightning-text-v2-expanded-knowledge', 'sharktide/inferenceport-ai-lightning-text-v2-expanded-knowledge'],
     name: 'InferencePort Lightning V2',
-    icon: '🦈',
+    icon: 'i-users',
     provider: 'Sharktide',
     category: ['community', 'reasoning'],
     desc_ru: 'Сообщественная модель InferencePort AI с расширенной базой знаний.',
@@ -68,7 +68,7 @@ const MODEL_CURATED = [
   {
     match: ['community/sharktide/inferenceport-ai-codestral-2508', 'sharktide/inferenceport-ai-codestral-2508'],
     name: 'InferencePort Codestral',
-    icon: '🦈',
+    icon: 'i-users',
     provider: 'Sharktide',
     category: ['community', 'code'],
     desc_ru: 'Оптимизированный сообщественный интеллект для кодинга от InferencePort AI.',
@@ -89,7 +89,7 @@ const MODEL_LEX = {
     grid_label: 'Список моделей',
     tokens_word: 'токенов',
     adaptive: 'Адаптивный',
-    loading: 'Загружаем актуальный каталог моделей…',
+    loading: 'Загрузка…',
     load_error: 'Не удалось загрузить живой каталог — показан резервный список',
     retry: 'Повторить',
     paid: 'Платная',
@@ -109,7 +109,7 @@ const MODEL_LEX = {
     grid_label: 'Model list',
     tokens_word: 'tokens',
     adaptive: 'Adaptive',
-    loading: 'Loading the live model catalog…',
+    loading: 'Loading…',
     load_error: 'Could not load the live catalog — showing the fallback list',
     retry: 'Retry',
     paid: 'Paid',
@@ -180,6 +180,10 @@ function mNumber(n) {
   return typeof formatNumber === 'function' ? formatNumber(n) : String(n);
 }
 
+function modelIconSvg(icon, sizeClass) {
+  return '<svg class="ic' + (sizeClass ? ' ' + sizeClass : '') + '" viewBox="0 0 24 24" aria-hidden="true"><use href="#' + mEsc(icon) + '"/></svg>';
+}
+
 function modelIdList(model) {
   return [model.id].concat(model.aliases || []);
 }
@@ -246,7 +250,7 @@ function buildLiveModel(entry) {
     id: entry.id,
     aliases: entry.aliases || [],
     name: title,
-    icon: curated ? curated.icon : (entry.community ? '🦈' : '✨'),
+    icon: curated ? curated.icon : (entry.community ? 'i-users' : 'i-star'),
     provider: curated ? curated.provider : providerLabel(entry),
     category: deriveCategories(entry, curated),
     desc_ru: curated ? curated.desc_ru : (entry.description || title),
@@ -363,12 +367,12 @@ function formatContext(model) {
 
 function statusChips(model) {
   const chips = [];
-  if (model.paidOnly) chips.push({ text: mtl('paid'), color: 'var(--accent-blue)' });
-  if (model.health === 'degraded') chips.push({ text: mtl('health_degraded'), color: 'var(--error)' });
-  if (model.health === 'down') chips.push({ text: mtl('health_down'), color: 'var(--error)' });
-  if (!model.supportsStreaming) chips.push({ text: mtl('no_stream'), color: 'var(--text-muted)' });
+  if (model.paidOnly) chips.push({ text: mtl('paid'), cls: 'badge badge-accent' });
+  if (model.health === 'degraded') chips.push({ text: mtl('health_degraded'), cls: 'badge badge-danger' });
+  if (model.health === 'down') chips.push({ text: mtl('health_down'), cls: 'badge badge-danger' });
+  if (!model.supportsStreaming) chips.push({ text: mtl('no_stream'), cls: 'badge badge-neutral' });
   return chips.map(function (chip) {
-    return '<span class="model-tag" style="color:' + chip.color + ';border-color:' + chip.color + '">' + mEsc(chip.text) + '</span>';
+    return '<span class="' + chip.cls + '">' + mEsc(chip.text) + '</span>';
   }).join('');
 }
 
@@ -389,7 +393,7 @@ function buildModelCard(model, tabIndex) {
   card.innerHTML =
     '<div class="model-card-header">' +
     '<div class="model-card-title-wrap">' +
-    '<span class="model-card-icon" aria-hidden="true">' + mEsc(model.icon) + '</span>' +
+    '<span class="model-card-icon" aria-hidden="true">' + modelIconSvg(model.icon) + '</span>' +
     '<span class="model-card-name">' + highlight(model.name) + '</span>' +
     check +
     '</div>' +
@@ -398,7 +402,7 @@ function buildModelCard(model, tabIndex) {
     '<div class="model-card-desc">' + highlight(desc) + '</div>' +
     '<div class="model-card-footer">' +
     '<div class="model-card-tags">' + tags + '</div>' +
-    '<span>' + mEsc(formatContext(model)) + '</span>' +
+    '<span class="num">' + mEsc(formatContext(model)) + '</span>' +
     '</div>';
   card.addEventListener('click', function () { selectModel(model.id); });
   card.addEventListener('keydown', function (e) {
@@ -426,26 +430,26 @@ function buildModelsEmpty() {
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
-    gap: '10px',
-    padding: '34px 20px',
+    gap: 'var(--sp-3)',
+    padding: 'var(--sp-7) var(--sp-5)',
     textAlign: 'center',
-    border: '1px dashed var(--border-color)',
-    borderRadius: 'var(--radius-xs)',
-    background: 'var(--bg-card)'
+    border: '1px dashed var(--border-strong)',
+    borderRadius: 'var(--r-lg)',
+    background: 'var(--surface)'
   });
   const mark = document.createElement('div');
-  mark.style.fontSize = '1.8rem';
-  mark.style.lineHeight = '1';
-  mark.textContent = '🔍';
+  mark.style.color = 'var(--text-3)';
+  mark.innerHTML = '<svg class="ic ic-24" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg>';
   const title = document.createElement('div');
-  Object.assign(title.style, { fontSize: '0.92rem', fontWeight: '700', color: 'var(--text-primary)' });
+  title.className = 'title';
   title.textContent = mtl('nothing_found');
   const body = document.createElement('div');
-  Object.assign(body.style, { fontSize: '0.78rem', color: 'var(--text-secondary)', maxWidth: '360px' });
+  body.className = 'caption';
+  body.style.maxWidth = 'var(--measure)';
   body.textContent = mtl('nothing_found_body');
   const reset = document.createElement('button');
   reset.type = 'button';
-  reset.className = 'category-pill';
+  reset.className = 'btn btn-primary btn-sm';
   reset.textContent = mtl('reset_filters');
   reset.addEventListener('click', resetModelFilters);
   wrap.append(mark, title, body, reset);
@@ -459,14 +463,14 @@ function buildModelsLoading() {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: '10px',
-    padding: '30px 20px',
-    color: 'var(--text-secondary)',
-    fontSize: '0.82rem'
+    gap: 'var(--sp-2)',
+    padding: 'var(--sp-6) var(--sp-5)'
   });
   const spinner = document.createElement('div');
   spinner.className = 'studio-spinner';
   const label = document.createElement('span');
+  label.className = 'small';
+  label.style.color = 'var(--text-2)';
   label.textContent = mtl('loading');
   wrap.append(spinner, label);
   return wrap;
@@ -485,7 +489,7 @@ function syncCategoryPills(searchMatches) {
     }).length;
     const label = pill.textContent.trim();
     const chip = document.createElement('span');
-    chip.className = 'pill-count';
+    chip.className = 'pill-count num';
     chip.textContent = mNumber(count);
     pill.appendChild(chip);
     pill.setAttribute('aria-label', label + ': ' + mNumber(count));
@@ -505,7 +509,7 @@ function syncModelsStatus() {
   if (modelsLiveState === 'error') {
     modelsStatusEl.style.display = 'flex';
     const text = document.createElement('span');
-    text.style.color = 'var(--error)';
+    text.style.color = 'var(--danger)';
     text.textContent = mtl('load_error');
     const retry = document.createElement('button');
     retry.type = 'button';
@@ -641,7 +645,8 @@ function selectModel(modelId) {
   if (storage.get(MODEL_KEY) !== model.id) storage.set(MODEL_KEY, model.id);
   updateHeaderModelButton();
   closeModelPicker();
-  if (typeof showToast === 'function') showToast(mtl('toast_model_updated') + model.name);
+  if (typeof toast === 'function') toast('success', mtl('toast_model_updated') + model.name);
+  else if (typeof showToast === 'function') showToast(mtl('toast_model_updated') + model.name);
 }
 
 function updateHeaderModelButton() {
@@ -650,7 +655,7 @@ function updateHeaderModelButton() {
   const iconSpan = document.getElementById('header-model-icon');
   const nameSpan = document.getElementById('header-model-name');
   const btn = document.getElementById('model-picker-btn');
-  if (iconSpan) iconSpan.textContent = model.icon;
+  if (iconSpan) iconSpan.innerHTML = modelIconSvg(model.icon, 'ic-16');
   if (nameSpan) nameSpan.textContent = model.name;
   if (btn) {
     const label = model.name + ' — ' + model.provider;
@@ -722,22 +727,19 @@ function buildModelsChrome() {
     });
 
     modelsStatusEl = document.createElement('div');
-    modelsStatusEl.className = 'models-status';
+    modelsStatusEl.className = 'models-status caption';
     modelsStatusEl.setAttribute('aria-live', 'polite');
     Object.assign(modelsStatusEl.style, {
       display: 'none',
       alignItems: 'center',
-      gap: '8px',
+      gap: 'var(--sp-2)',
       flexWrap: 'wrap',
-      fontSize: '0.74rem',
-      color: 'var(--text-secondary)',
-      marginBottom: '6px'
+      marginBottom: 'var(--sp-2)'
     });
 
     modelsCountEl = document.createElement('div');
-    modelsCountEl.className = 'models-count';
+    modelsCountEl.className = 'models-count caption';
     modelsCountEl.setAttribute('aria-live', 'polite');
-    Object.assign(modelsCountEl.style, { fontSize: '0.72rem', color: 'var(--text-muted)' });
 
     grid.parentNode.insertBefore(modelsStatusEl, grid);
     grid.parentNode.insertBefore(modelsCountEl, grid);

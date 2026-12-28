@@ -85,6 +85,7 @@
   }
 
   function notify(message, isError) {
+    if (typeof toast === 'function') { toast(isError ? 'error' : 'info', message); return; }
     if (typeof showToast === 'function') showToast(message, !!isError);
   }
 
