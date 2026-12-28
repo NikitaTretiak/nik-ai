@@ -221,7 +221,7 @@ a.btn-primary, a.btn-secondary { text-decoration: none; }
 .category-pill:hover { color: var(--text); }
 .category-pill.active { background: var(--accent-soft); color: var(--accent); }
 
-.model-search-bar { display: flex; align-items: center; gap: var(--sp-2); width: 100%; flex-shrink: 0; }
+.model-search-bar { display: flex; align-items: center; gap: var(--sp-2); flex-shrink: 0; }
 .model-search-bar .ic { color: var(--text-2); }
 .model-search-bar .input { flex: 1; min-width: 0; }
 
