@@ -143,6 +143,7 @@ window.__nikAssetFail = function (el) {
   <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.2"/><circle cx="15.5" cy="15.5" r="1.2"/><circle cx="12" cy="12" r="1.2"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
   <symbol id="i-film" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><path d="M7 2v20"/><path d="M17 2v20"/><path d="M2 12h20"/><path d="M2 7h5"/><path d="M2 17h5"/><path d="M17 17h5"/><path d="M17 7h5"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
 </svg>
 <a class="skip-link" href="#main-content">К содержимому / Skip to content</a>
 <noscript>
@@ -327,6 +328,10 @@ window.__nikAssetFail = function (el) {
 </div>
 </div>
 </div>
+<button type="button" class="btn btn-secondary" id="settings-lang-btn" onclick="toggleLanguage()">
+<svg class="ic ic-16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-globe"/></svg>
+<span id="settings-lang-text">Switch to English</span>
+</button>
 <button type="button" class="btn-auth btn btn-secondary" id="modal-auth-btn" onclick="loginWithPollinations()">
 <svg class="ic ic-16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-key"/></svg>
 <span data-i18n="modal_login">Войти через Pollinations</span>

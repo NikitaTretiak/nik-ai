@@ -371,6 +371,8 @@ function applyLanguage() {
     langBtn.setAttribute('aria-label', label);
     langBtn.title = label;
   }
+  const settingsLangText = document.getElementById('settings-lang-text');
+  if (settingsLangText) settingsLangText.textContent = currentLang === 'ru' ? t('lang_switch_to_en') : t('lang_switch_to_ru');
 
   document.querySelectorAll('[data-i18n],[data-i18n-placeholder],[data-i18n-title],[data-i18n-aria]').forEach(function (el) {
     const textKey = el.getAttribute('data-i18n');

@@ -216,6 +216,26 @@ padding-bottom: max(var(--sp-2), env(safe-area-inset-bottom, 0px));
 }
 
 @media (max-width: 639px) {
+.nav-in {
+gap: var(--sp-2);
+}
+.brand-container strong {
+font-size: var(--fs-body);
+}
+.mode-switch {
+flex-shrink: 0;
+}
+.model-picker-btn {
+padding: 0 var(--sp-3);
+}
+.model-picker-btn .model-chevron {
+display: none;
+}
+#lang-btn,
+#auth-btn,
+#themeBtn {
+display: none;
+}
 .header-controls {
 gap: var(--sp-1);
 }

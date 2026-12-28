@@ -194,7 +194,7 @@
   }
 
   function buildSettingsControls() {
-    const modal = document.querySelector('#settings-modal .modal');
+    const modal = document.querySelector('#settings-modal .modal-in') || document.querySelector('#settings-modal .modal');
     if (!modal) return;
     const anchor = modal.querySelector('a.btn-secondary') || modal.lastElementChild;
 
