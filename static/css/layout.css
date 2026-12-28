@@ -157,7 +157,7 @@ min-width: 0;
 height: var(--h-md);
 min-height: var(--h-md);
 max-height: calc(var(--sp-9) + var(--sp-5));
-padding: var(--sp-2) var(--sp-3);
+padding: var(--sp-1) var(--sp-3);
 resize: none;
 font-size: var(--fs-body);
 overflow-y: auto;
@@ -165,8 +165,8 @@ overscroll-behavior: contain;
 }
 
 #studio-prompt-input {
-height: var(--sp-8);
-min-height: var(--sp-8);
+height: calc(var(--sp-8) + var(--sp-3));
+min-height: calc(var(--sp-8) + var(--sp-3));
 max-height: calc(var(--sp-9) + var(--sp-5));
 resize: none;
 font-size: var(--fs-body);
