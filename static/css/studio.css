@@ -196,6 +196,9 @@ margin-top: auto;
 padding-top: var(--sp-2);
 border-top: 1px solid var(--border);
 }
+.studio-model-card-footer:empty {
+display: none;
+}
 
 .studio-gallery-section {
 display: flex;

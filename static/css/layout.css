@@ -27,6 +27,9 @@ flex-shrink: 0;
 height: calc(var(--sp-8) + env(safe-area-inset-top, 0px));
 padding-top: env(safe-area-inset-top, 0px);
 }
+.app-nav {
+padding-inline: var(--gutter);
+}
 
 .brand-container {
 display: flex;
