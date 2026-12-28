@@ -498,6 +498,18 @@ function buildLiveStudioModel(entry) {
   };
 }
 
+function disambiguateStudioNames(list) {
+  const counts = {};
+  list.forEach(function (m) { counts[m.name] = (counts[m.name] || 0) + 1; });
+  list.forEach(function (m) {
+    if (counts[m.name] <= 1) return;
+    const curated = curatedStudioFor(m.id, m.aliases);
+    if (curated && m.id === curated.match[0]) return;
+    const tail = String(m.id).split('/').pop();
+    if (tail && m.name.indexOf(tail) === -1) m.name = m.name + ' (' + tail + ')';
+  });
+}
+
 function applyLiveStudioModels(entries) {
   const seen = {};
   const built = [];
@@ -514,6 +526,7 @@ function applyLiveStudioModels(entries) {
     if (a.curated !== b.curated) return a.curated ? -1 : 1;
     return String(a.name).localeCompare(String(b.name));
   });
+  disambiguateStudioNames(built);
   const previous = currentStudioModel;
   studioModelsCatalog.splice.apply(studioModelsCatalog, [0, studioModelsCatalog.length].concat(built));
   const matched = findStudioModel(previous);

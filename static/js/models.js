@@ -281,6 +281,18 @@ function sortModels(list) {
   });
 }
 
+function disambiguateNames(list) {
+  const counts = {};
+  list.forEach(function (m) { counts[m.name] = (counts[m.name] || 0) + 1; });
+  list.forEach(function (m) {
+    if (counts[m.name] <= 1) return;
+    const curated = curatedFor(m.id, m.aliases);
+    if (curated && m.id === curated.match[0]) return;
+    const tail = String(m.id).split('/').pop();
+    if (tail && m.name.indexOf(tail) === -1) m.name = m.name + ' (' + tail + ')';
+  });
+}
+
 function applyLiveEntries(entries) {
   const built = entries.map(buildLiveModel);
   const seen = {};
@@ -289,6 +301,7 @@ function applyLiveEntries(entries) {
     seen[model.id] = true;
     return true;
   });
+  disambiguateNames(unique);
   const previous = currentSelectedModel;
   modelsCatalog.splice.apply(modelsCatalog, [0, modelsCatalog.length].concat(sortModels(unique)));
   const matched = findModelByAnyId(previous);
